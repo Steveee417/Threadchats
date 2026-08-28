@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ThreadChat</title>
+
+    <!-- Markdown renderer -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f7f7f8;
+            color: #202123;
+        }
+
+        .app {
+            max-width: 1000px;
+            height: 100vh;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            background: white;
+            border-left: 1px solid #e5e5e5;
+            border-right: 1px solid #e5e5e5;
+        }
+
+        /* HEADER */
+
+        .header {
+            padding: 18px 24px 12px;
+            border-bottom: 1px solid #e5e5e5;
+            background: white;
+        }
+
+        .header h2 {
+            margin: 0 0 14px;
+            font-size: 22px;
+        }
+
+        /* THREAD TABS */
+
+        .thread-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .thread-tab {
+            flex-shrink: 0;
+            border: 1px solid #d6d6d6;
+            background: white;
+            border-radius: 8px;
+            padding: 8px 14px;
+            cursor: pointer;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .thread-tab:hover {
+            background: #f2f2f2;
+        }
+
+        .thread-tab.active {
+            background: #202123;
+            color: white;
+            border-color: #202123;
+        }
+
+        .new-thread-button {
+            flex-shrink: 0;
+            border: 1px solid #d6d6d6;
+            background: white;
+            border-radius: 8px;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        .new-thread-button:hover {
+            background: #f2f2f2;
+        }
+
+        /* THREAD CONTROLS */
+
+        .thread-controls {
+            max-width: 760px;
+            width: 100%;
+            margin: 14px auto 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        #currentThreadTitle {
+            font-size: 13px;
+            color: #777;
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 6px;
+        }
+
+        .small-button {
+            border: none;
+            background: transparent;
+            color: #777;
+            cursor: pointer;
+            font-size: 12px;
+            padding: 5px 8px;
+            border-radius: 6px;
+        }
+
+        .small-button:hover {
+            background: #f1f1f1;
+            color: #222;
+        }
+
+        /* MESSAGES */
+
+        #messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 28px 24px 130px;
+        }
+
+        .message {
+            max-width: 760px;
+            margin: 0 auto 24px;
+        }
+
+        .message-header {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 7px;
+            color: #666;
+        }
+
+        .message-content {
+            font-size: 16px;
+            line-height: 1.65;
+            overflow-wrap: anywhere;
+        }
+
+        .message.user-message .message-header {
+            text-align: right;
+        }
+
+        .message.user-message .message-content {
+            background: #f1f1f1;
+            border-radius: 16px;
+            padding: 11px 15px;
+            width: fit-content;
+            max-width: 80%;
+            margin-left: auto;
+        }
+
+        .message-content p {
+            margin-top: 0;
+            margin-bottom: 12px;
+        }
+
+        .message-content p:last-child {
+            margin-bottom: 0;
+        }
+
+        .message-content h1,
+        .message-content h2,
+        .message-content h3 {
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .message-content ul,
+        .message-content ol {
+            padding-left: 24px;
+        }
+
+        .message-content li {
+            margin-bottom: 6px;
+        }
+
+        .message-content pre {
+            background: #1e1e1e;
+            color: #f5f5f5;
+            padding: 14px;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+
+        .message-content code {
+            font-family: Menlo, Monaco, monospace;
+        }
+
+        .empty-state {
+            max-width: 760px;
+            margin: 70px auto;
+            text-align: center;
+            color: #888;
+        }
+
+        /* COMPOSER */
+
+        .composer-wrapper {
+            position: sticky;
+            bottom: 0;
+            padding: 16px 24px 22px;
+            background: linear-gradient(
+                to top,
+                white 75%,
+                rgba(255,255,255,0)
+            );
+        }
+
+        .composer {
+            max-width: 760px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            border: 1px solid #d9d9d9;
+            border-radius: 18px;
+            padding: 8px 8px 8px 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+
+        #input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 16px;
+            padding: 8px 0;
+            background: transparent;
+        }
+
+        #sendButton {
+            border: none;
+            border-radius: 12px;
+            padding: 10px 16px;
+            background: #202123;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        #sendButton:disabled {
+            opacity: 0.5;
+            cursor: default;
+        }
+
+        #status {
+            max-width: 760px;
+            margin: 6px auto 0;
+            height: 18px;
+            font-size: 13px;
+            color: #777;
+            padding-left: 4px;
+        }
+
+        #authScreen { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; background:#f7f7f8; }
+        .auth-card { width:100%; max-width:380px; background:white; border:1px solid #e5e5e5; border-radius:16px; padding:28px; box-shadow:0 4px 18px rgba(0,0,0,.06); }
+        .auth-card h2 { margin:0 0 8px; }
+        .auth-card p { margin:0 0 20px; color:#777; font-size:14px; }
+        .auth-input { width:100%; border:1px solid #d9d9d9; border-radius:10px; padding:12px; font-size:15px; margin-bottom:10px; outline:none; }
+        .auth-button { width:100%; border:0; border-radius:10px; padding:12px; background:#202123; color:white; cursor:pointer; font-size:15px; }
+        .auth-switch { margin-top:16px; text-align:center; font-size:13px; color:#666; }
+        .auth-switch button { border:0; background:transparent; cursor:pointer; text-decoration:underline; }
+        #authError { min-height:18px; margin-top:12px; font-size:13px; color:#b42318; }
+        .header-top { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+        .account-area { display:flex; align-items:center; gap:10px; font-size:13px; color:#666; }
+
+    </style>
+</head>
+
+<body>
+
+<div id="authScreen">
+  <div class="auth-card">
+    <h2>ThreadChat</h2>
+    <p id="authSubtitle">Log in to continue.</p>
+    <input class="auth-input" id="usernameInput" type="text" placeholder="Username" autocomplete="username">
+    <input class="auth-input" id="passwordInput" type="password" placeholder="Password" autocomplete="current-password">
+    <button class="auth-button" id="authButton" onclick="submitAuth()">Log in</button>
+    <div id="authError"></div>
+    <div class="auth-switch">
+      <span id="authSwitchText">Don't have an account?</span>
+      <button id="authSwitchButton" onclick="toggleAuthMode()">Sign up</button>
+    </div>
+  </div>
+</div>
+
+<div class="app" id="mainApp" style="display:none;">
+
+    <div class="header">
+
+        <div class="header-top">
+            <h2>ThreadChat</h2>
+            <div class="account-area">
+                <span id="loggedInUser"></span>
+                <button class="small-button" onclick="logout()">Log out</button>
+            </div>
+        </div>
+
+        <div class="thread-bar" id="threadBar">
+
+            <!-- Dynamic thread tabs appear here -->
+
+            <button
+                class="new-thread-button"
+                onclick="createThread()"
+                title="Create new thread"
+            >
+                +
+            </button>
+
+        </div>
+
+        <div class="thread-controls">
+
+            <div id="currentThreadTitle">
+                Loading threads...
+            </div>
+
+            <div class="control-buttons">
+
+                <button
+                    class="small-button"
+                    onclick="renameCurrentThread()"
+                >
+                    Rename
+                </button>
+
+                <button
+                    class="small-button"
+                    onclick="deleteCurrentThread()"
+                >
+                    Delete
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div id="messages"></div>
+
+
+    <div class="composer-wrapper">
+
+        <div class="composer">
+
+            <input
+                type="text"
+                id="input"
+                placeholder="Message ThreadChat..."
+                autocomplete="off"
+            >
+
+            <button
+                id="sendButton"
+                onclick="sendMessage()"
+            >
+                Send
+            </button>
+
+        </div>
+
+        <div id="status"></div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+let authMode = "login";
+const SESSION_KEY = "threadchat_session_id";
+const USERNAME_KEY = "threadchat_username";
+
+function sessionId() { return localStorage.getItem(SESSION_KEY); }
+
+function authHeaders(extra = {}) {
+    const sid = sessionId();
+    return {...extra, ...(sid ? {"X-Session-ID": sid} : {})};
+}
+
+async function apiFetch(url, options = {}) {
+    options.headers = authHeaders(options.headers || {});
+    const res = await fetch(url, options);
+    if (res.status === 401) {
+        clearSession();
+        showAuth();
+        throw new Error("Not logged in");
+    }
+    return res;
+}
+
+function clearSession() {
+    localStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem(USERNAME_KEY);
+    threads = [];
+    currentThreadId = null;
+}
+
+function showAuth() {
+    document.getElementById("authScreen").style.display = "flex";
+    document.getElementById("mainApp").style.display = "none";
+}
+
+function showApp() {
+    document.getElementById("authScreen").style.display = "none";
+    document.getElementById("mainApp").style.display = "flex";
+    document.getElementById("loggedInUser").textContent =
+        localStorage.getItem(USERNAME_KEY) || "";
+}
+
+function toggleAuthMode() {
+    authMode = authMode === "login" ? "signup" : "login";
+    const signup = authMode === "signup";
+    document.getElementById("authSubtitle").textContent =
+        signup ? "Create an account to start chatting." : "Log in to continue.";
+    document.getElementById("authButton").textContent = signup ? "Sign up" : "Log in";
+    document.getElementById("authSwitchText").textContent =
+        signup ? "Already have an account?" : "Don't have an account?";
+    document.getElementById("authSwitchButton").textContent = signup ? "Log in" : "Sign up";
+    document.getElementById("authError").textContent = "";
+}
+
+async function submitAuth() {
+    const username = document.getElementById("usernameInput").value.trim();
+    const password = document.getElementById("passwordInput").value;
+    const errorBox = document.getElementById("authError");
+    if (!username || !password) {
+        errorBox.textContent = "Enter both username and password.";
+        return;
+    }
+
+    const res = await fetch(authMode === "signup" ? "/signup" : "/login", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({username, password})
+    });
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok) {
+        errorBox.textContent = data.detail || "Authentication failed.";
+        return;
+    }
+
+    if (authMode === "signup") {
+        authMode = "login";
+        document.getElementById("authSubtitle").textContent = "Account created. Log in to continue.";
+        document.getElementById("authButton").textContent = "Log in";
+        document.getElementById("authSwitchText").textContent = "Don't have an account?";
+        document.getElementById("authSwitchButton").textContent = "Sign up";
+        document.getElementById("passwordInput").value = "";
+        errorBox.textContent = "Account created successfully. You can log in now.";
+        return;
+    }
+
+    localStorage.setItem(SESSION_KEY, data.session_id);
+    localStorage.setItem(USERNAME_KEY, data.username || username);
+    document.getElementById("passwordInput").value = "";
+    showApp();
+    await loadThreads();
+}
+
+async function logout() {
+    try { await apiFetch("/logout", {method:"POST"}); } catch (_) {}
+    clearSession();
+    showAuth();
+}
+
+
+let threads = [];
+let currentThreadId = null;
+
+
+/* -------------------------
+   THREADS
+------------------------- */
+
+
+async function loadThreads(preferredThreadId = null) {
+
+    const res = await apiFetch("/threads");
+    threads = await res.json();
+
+    if (threads.length === 0) {
+        currentThreadId = null;
+        renderThreadTabs();
+        renderEmptyMessages();
+        return;
+    }
+
+    const currentStillExists =
+        threads.some(thread => thread.id === currentThreadId);
+
+    const preferredExists =
+        threads.some(thread => thread.id === preferredThreadId);
+
+    if (preferredThreadId !== null && preferredExists) {
+        currentThreadId = preferredThreadId;
+    }
+    else if (!currentStillExists) {
+        currentThreadId = threads[0].id;
+    }
+
+    renderThreadTabs();
+    await loadMessages();
+}
+
+
+function renderThreadTabs() {
+
+    const bar = document.getElementById("threadBar");
+
+    bar.innerHTML = "";
+
+    threads.forEach(thread => {
+
+        const button = document.createElement("button");
+
+        button.className = "thread-tab";
+
+        if (thread.id === currentThreadId) {
+            button.classList.add("active");
+        }
+
+        button.textContent = thread.title;
+
+        button.onclick = () => selectThread(thread.id);
+
+        bar.appendChild(button);
+    });
+
+
+    const addButton = document.createElement("button");
+
+    addButton.className = "new-thread-button";
+    addButton.textContent = "+";
+    addButton.title = "Create new thread";
+    addButton.onclick = createThread;
+
+    bar.appendChild(addButton);
+
+
+    updateCurrentThreadTitle();
+}
+
+
+function updateCurrentThreadTitle() {
+
+    const titleElement =
+        document.getElementById("currentThreadTitle");
+
+    const thread =
+        threads.find(t => t.id === currentThreadId);
+
+    if (!thread) {
+        titleElement.textContent = "No thread selected";
+        return;
+    }
+
+    titleElement.textContent =
+        `Current thread: ${thread.title}`;
+}
+
+
+async function selectThread(threadId) {
+
+    currentThreadId = threadId;
+
+    renderThreadTabs();
+
+    await loadMessages();
+}
+
+
+async function createThread() {
+
+    const title = prompt(
+        "Name your new thread:",
+        "New Thread"
+    );
+
+    if (title === null) return;
+
+    const cleanTitle =
+        title.trim() || "New Thread";
+
+    const res = await apiFetch("/threads", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            title: cleanTitle
+        })
+    });
+
+    if (!res.ok) {
+        alert("Could not create thread.");
+        return;
+    }
+
+    const newThread = await res.json();
+
+    await loadThreads(newThread.id);
+}
+
+
+async function renameCurrentThread() {
+
+    if (currentThreadId === null) return;
+
+    const thread =
+        threads.find(t => t.id === currentThreadId);
+
+    if (!thread) return;
+
+    const newTitle = prompt(
+        "Rename thread:",
+        thread.title
+    );
+
+    if (newTitle === null) return;
+
+    const cleanTitle = newTitle.trim();
+
+    if (!cleanTitle) {
+        alert("Thread name cannot be empty.");
+        return;
+    }
+
+    const res = await apiFetch(
+        `/threads/${currentThreadId}`,
+        {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                title: cleanTitle
+            })
+        }
+    );
+
+    if (!res.ok) {
+        alert("Could not rename thread.");
+        return;
+    }
+
+    await loadThreads(currentThreadId);
+}
+
+
+async function deleteCurrentThread() {
+
+    if (currentThreadId === null) return;
+
+    const thread =
+        threads.find(t => t.id === currentThreadId);
+
+    if (!thread) return;
+
+    const confirmed = confirm(
+        `Delete "${thread.title}" and all of its messages?`
+    );
+
+    if (!confirmed) return;
+
+    const res = await apiFetch(
+        `/threads/${currentThreadId}`,
+        {
+            method: "DELETE"
+        }
+    );
+
+    if (!res.ok) {
+        alert("Could not delete thread.");
+        return;
+    }
+
+    currentThreadId = null;
+
+    await loadThreads();
+}
+
+
+/* -------------------------
+   MESSAGES
+------------------------- */
+
+
+async function loadMessages() {
+
+    if (currentThreadId === null) {
+        renderEmptyMessages();
+        return;
+    }
+
+    const res = await apiFetch(
+        `/messages?thread_id=${currentThreadId}`
+    );
+
+    const data = await res.json();
+
+    const box =
+        document.getElementById("messages");
+
+    box.innerHTML = "";
+
+    if (data.length === 0) {
+
+        const empty =
+            document.createElement("div");
+
+        empty.className = "empty-state";
+
+        empty.textContent =
+            "This thread is empty. Start a conversation.";
+
+        box.appendChild(empty);
+
+        return;
+    }
+
+
+    data.forEach(message => {
+
+        const wrapper =
+            document.createElement("div");
+
+        wrapper.className =
+            "message " +
+            (
+                message.role === "user"
+                    ? "user-message"
+                    : "assistant-message"
+            );
+
+
+        const header =
+            document.createElement("div");
+
+        header.className =
+            "message-header";
+
+        if (message.role === "user") {
+            header.textContent = "You";
+        }
+        else {
+            header.textContent = "Assistant";
+        }
+
+
+        const content =
+            document.createElement("div");
+
+        content.className =
+            "message-content";
+
+
+        if (message.role === "assistant") {
+            content.innerHTML =
+                marked.parse(message.content);
+        }
+        else {
+            content.textContent =
+                message.content;
+        }
+
+
+        wrapper.appendChild(header);
+        wrapper.appendChild(content);
+
+        box.appendChild(wrapper);
+    });
+
+
+    box.scrollTop =
+        box.scrollHeight;
+}
+
+
+function renderEmptyMessages() {
+
+    const box =
+        document.getElementById("messages");
+
+    box.innerHTML = "";
+
+    const empty =
+        document.createElement("div");
+
+    empty.className = "empty-state";
+
+    empty.textContent =
+        "Create a thread to start chatting.";
+
+    box.appendChild(empty);
+}
+
+
+/* -------------------------
+   SEND MESSAGE
+------------------------- */
+
+
+async function sendMessage() {
+
+    if (currentThreadId === null) {
+        alert("Create a thread first.");
+        return;
+    }
+
+    const input =
+        document.getElementById("input");
+
+    const button =
+        document.getElementById("sendButton");
+
+    const status =
+        document.getElementById("status");
+
+
+    const text =
+        input.value.trim();
+
+    if (!text) return;
+
+
+    input.value = "";
+    input.disabled = true;
+    button.disabled = true;
+
+    status.textContent =
+        "Assistant is thinking...";
+
+
+    try {
+
+        const res = await apiFetch("/chat", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                thread_id: currentThreadId,
+                content: text
+            })
+        });
+
+
+        if (!res.ok) {
+            throw new Error(
+                "Chat request failed"
+            );
+        }
+
+
+        await loadMessages();
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+        status.textContent =
+            "Something went wrong. Please try again.";
+
+        await loadMessages();
+    }
+    finally {
+
+        input.disabled = false;
+        button.disabled = false;
+
+        status.textContent = "";
+
+        input.focus();
+    }
+}
+
+
+/* ENTER TO SEND */
+
+
+document
+    .getElementById("input")
+    .addEventListener(
+        "keydown",
+        function(event) {
+
+            if (event.key === "Enter") {
+
+                event.preventDefault();
+
+                sendMessage();
+            }
+        }
+    );
+
+
+document.getElementById("passwordInput").addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        event.preventDefault();
+        submitAuth();
+    }
+});
+
+/* INITIAL LOAD */
+
+async function initialize() {
+    if (!sessionId()) {
+        showAuth();
+        return;
+    }
+    showApp();
+    try {
+        await loadThreads();
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+initialize();
+
+</script>
+
+</body>
+</html>
