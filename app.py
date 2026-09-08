@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import secrets
 import sqlite3
 from datetime import datetime, timezone
@@ -19,7 +20,7 @@ from pydantic import BaseModel
 # Configuration
 # --------------------------------------------------
 
-DB_PATH = "chat.db"
+DB_PATH = os.getenv("DB_PATH", "chat.db")
 
 CHAT_MODEL = "gpt-5.6-luna"
 EMBEDDING_MODEL = "text-embedding-3-small"
