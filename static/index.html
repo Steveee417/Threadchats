@@ -228,7 +228,7 @@
             max-width: 760px;
             margin: 0 auto;
             display: flex;
-            align-items: center;
+            align-items: flex-end;
             gap: 10px;
             background: white;
             border: 1px solid #d9d9d9;
@@ -241,12 +241,20 @@
             flex: 1;
             border: none;
             outline: none;
+            font-family: inherit;
             font-size: 16px;
+            line-height: 1.5;
             padding: 8px 0;
             background: transparent;
+            resize: none;
+            overflow-y: hidden;
+            min-height: 40px;
+            max-height: 180px;
         }
 
         #sendButton {
+            flex-shrink: 0;
+            margin-bottom: 1px;
             border: none;
             border-radius: 12px;
             padding: 10px 16px;
@@ -282,6 +290,131 @@
         .header-top { display:flex; align-items:center; justify-content:space-between; gap:12px; }
         .account-area { display:flex; align-items:center; gap:10px; font-size:13px; color:#666; }
 
+
+        /* POLISHED SIDEBAR LAYOUT */
+        .app { max-width:none; margin:0; flex-direction:row; border:0; overflow:hidden; }
+        .sidebar { width:260px; flex-shrink:0; background:#f4f4f5; border-right:1px solid #e5e5e5; display:flex; flex-direction:column; min-height:0; }
+        .sidebar-top { padding:18px 14px 12px; }
+        .brand { font-size:20px; font-weight:700; padding:0 8px 14px; }
+        .sidebar-new { width:100%; border:1px solid #d6d6d6; background:white; border-radius:10px; padding:10px 12px; cursor:pointer; font-weight:600; text-align:left; }
+        .sidebar-new:hover { background:#fafafa; }
+        .thread-list { flex:1; min-height:0; overflow-y:auto; padding:4px 10px 12px; }
+        .thread-item { width:100%; border:0; background:transparent; border-radius:9px; padding:10px 11px; margin-bottom:3px; cursor:pointer; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:14px; }
+        .thread-item:hover { background:#ececef; }
+        .thread-item.active { background:#e2e2e5; font-weight:600; }
+        .sidebar-account { border-top:1px solid #e5e5e5; padding:12px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+        .account-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; color:#555; }
+        .main { flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; background:white; }
+        .chat-header { height:62px; flex-shrink:0; border-bottom:1px solid #e5e5e5; display:flex; align-items:center; justify-content:space-between; padding:0 22px; gap:16px; }
+        .chat-title { min-width:0; font-size:16px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .thread-menu-wrap { position:relative; flex-shrink:0; }
+        .menu-button { width:36px; height:36px; border:0; background:transparent; border-radius:9px; cursor:pointer; font-size:20px; color:#555; }
+        .menu-button:hover { background:#f2f2f2; }
+        .thread-menu { position:absolute; top:42px; right:0; width:150px; background:white; border:1px solid #e5e5e5; border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.12); padding:6px; z-index:20; display:none; }
+        .thread-menu.open { display:block; }
+        .thread-menu button { width:100%; border:0; background:transparent; border-radius:7px; padding:9px 10px; text-align:left; cursor:pointer; font-size:13px; }
+        .thread-menu button:hover { background:#f3f3f3; }
+        .thread-menu .danger { color:#b42318; }
+        .modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,.35); display:none; align-items:center; justify-content:center; padding:20px; z-index:100; }
+        .modal-backdrop.open { display:flex; }
+        .modal-card { width:100%; max-width:420px; background:white; border-radius:16px; border:1px solid #e5e5e5; box-shadow:0 18px 50px rgba(0,0,0,.20); padding:22px; }
+        .modal-title { margin:0 0 8px; font-size:18px; }
+        .modal-text { margin:0 0 16px; color:#666; font-size:14px; line-height:1.45; }
+        .modal-input { width:100%; border:1px solid #d5d5d8; border-radius:10px; padding:11px 12px; font-size:15px; outline:none; }
+        .modal-actions { margin-top:18px; display:flex; justify-content:flex-end; gap:8px; }
+        .modal-button { border:1px solid #d6d6d8; background:white; border-radius:9px; padding:9px 13px; cursor:pointer; font-size:14px; }
+        .modal-button.primary { background:#202123; color:white; border-color:#202123; }
+        .modal-button.danger { background:#b42318; color:white; border-color:#b42318; }
+        @media (max-width:600px) { .app { flex-direction:column; } .sidebar { width:100%; max-height:210px; border-right:0; border-bottom:1px solid #e5e5e5; } .thread-list { display:flex; overflow-x:auto; overflow-y:hidden; gap:6px; padding:4px 12px 10px; } .thread-item { width:auto; max-width:180px; flex-shrink:0; margin-bottom:0; background:white; border:1px solid #e5e5e5; } .thread-item.active { background:#202123; color:white; border-color:#202123; } }
+
+
+        /* SIDEBAR THREAD ACTIONS */
+        .thread-row {
+            position: relative;
+            display: flex;
+            align-items: center;
+            margin-bottom: 3px;
+            border-radius: 9px;
+        }
+        .thread-row:hover { background:#ececef; }
+        .thread-row.active { background:#e2e2e5; }
+        .thread-row .thread-item {
+            flex:1;
+            min-width:0;
+            margin-bottom:0;
+            padding-right:38px;
+            background:transparent;
+        }
+        .thread-row .thread-item:hover,
+        .thread-row .thread-item.active { background:transparent; }
+        .thread-actions-button {
+            position:absolute;
+            right:5px;
+            width:28px;
+            height:28px;
+            border:0;
+            background:transparent;
+            border-radius:7px;
+            cursor:pointer;
+            color:#666;
+            font-size:18px;
+            line-height:1;
+            opacity:0;
+        }
+        .thread-row:hover .thread-actions-button,
+        .thread-row.active .thread-actions-button,
+        .thread-row.menu-open .thread-actions-button { opacity:1; }
+        .thread-actions-button:hover { background:#dedee1; color:#202123; }
+
+        .sidebar-thread-menu {
+            position:fixed;
+            width:150px;
+            background:white;
+            border:1px solid #e5e5e5;
+            border-radius:10px;
+            box-shadow:0 8px 24px rgba(0,0,0,.14);
+            padding:6px;
+            z-index:200;
+            display:none;
+        }
+        .sidebar-thread-menu.open { display:block; }
+        .sidebar-thread-menu button {
+            width:100%;
+            border:0;
+            background:transparent;
+            border-radius:7px;
+            padding:9px 10px;
+            text-align:left;
+            cursor:pointer;
+            font-size:13px;
+        }
+        .sidebar-thread-menu button:hover { background:#f3f3f3; }
+        .sidebar-thread-menu .danger { color:#b42318; }
+
+        /* OPTIMISTIC MESSAGE STATE */
+        .thinking-dots {
+            display:inline-flex;
+            gap:5px;
+            align-items:center;
+            min-height:22px;
+        }
+        .thinking-dots span {
+            width:6px;
+            height:6px;
+            border-radius:50%;
+            background:#9a9a9a;
+            animation:thinkingPulse 1.2s infinite ease-in-out;
+        }
+        .thinking-dots span:nth-child(2) { animation-delay:.15s; }
+        .thinking-dots span:nth-child(3) { animation-delay:.30s; }
+        @keyframes thinkingPulse {
+            0%,80%,100% { opacity:.35; transform:translateY(0); }
+            40% { opacity:1; transform:translateY(-2px); }
+        }
+        @media (hover:none) {
+            .thread-actions-button { opacity:1; }
+        }
+
     </style>
 </head>
 
@@ -303,89 +436,62 @@
 </div>
 
 <div class="app" id="mainApp" style="display:none;">
+    <aside class="sidebar">
+        <div class="sidebar-top">
+            <div class="brand">ThreadChat</div>
+            <button class="sidebar-new" onclick="createThread()">+ New thread</button>
+        </div>
+        <div class="thread-list" id="threadList"></div>
+        <div class="sidebar-account">
+            <span class="account-name" id="loggedInUser"></span>
+            <button class="small-button" onclick="logout()">Log out</button>
+        </div>
+    </aside>
 
-    <div class="header">
+    <main class="main">
+        <div class="chat-header">
+            <div class="chat-title" id="currentThreadTitle">Loading threads...</div>
+        </div>
 
-        <div class="header-top">
-            <h2>ThreadChat</h2>
-            <div class="account-area">
-                <span id="loggedInUser"></span>
-                <button class="small-button" onclick="logout()">Log out</button>
+        <div id="messages"></div>
+
+        <div class="composer-wrapper">
+            <div class="composer">
+                <textarea id="input" placeholder="Message ThreadChat..." autocomplete="off" rows="1"></textarea>
+                <button id="sendButton" onclick="sendMessage()">Send</button>
             </div>
+            <div id="status"></div>
         </div>
-
-        <div class="thread-bar" id="threadBar">
-
-            <!-- Dynamic thread tabs appear here -->
-
-            <button
-                class="new-thread-button"
-                onclick="createThread()"
-                title="Create new thread"
-            >
-                +
-            </button>
-
-        </div>
-
-        <div class="thread-controls">
-
-            <div id="currentThreadTitle">
-                Loading threads...
-            </div>
-
-            <div class="control-buttons">
-
-                <button
-                    class="small-button"
-                    onclick="renameCurrentThread()"
-                >
-                    Rename
-                </button>
-
-                <button
-                    class="small-button"
-                    onclick="deleteCurrentThread()"
-                >
-                    Delete
-                </button>
-
-            </div>
-
-        </div>
-
-    </div>
-
-
-    <div id="messages"></div>
-
-
-    <div class="composer-wrapper">
-
-        <div class="composer">
-
-            <input
-                type="text"
-                id="input"
-                placeholder="Message ThreadChat..."
-                autocomplete="off"
-            >
-
-            <button
-                id="sendButton"
-                onclick="sendMessage()"
-            >
-                Send
-            </button>
-
-        </div>
-
-        <div id="status"></div>
-
-    </div>
-
+    </main>
 </div>
 
+<div class="sidebar-thread-menu" id="sidebarThreadMenu">
+    <button onclick="renameSelectedThread()">Rename</button>
+    <button class="danger" onclick="deleteSelectedThread()">Delete</button>
+</div>
+
+<div class="modal-backdrop" id="textModal">
+    <div class="modal-card">
+        <h3 class="modal-title" id="textModalTitle">New thread</h3>
+        <p class="modal-text" id="textModalText">Choose a name for this thread.</p>
+        <input class="modal-input" id="textModalInput" type="text" maxlength="100">
+        <div class="modal-actions">
+            <button class="modal-button" onclick="closeTextModal()">Cancel</button>
+            <button class="modal-button primary" id="textModalConfirmButton" onclick="submitTextModal()">Create</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="deleteModal">
+    <div class="modal-card">
+        <h3 class="modal-title">Delete thread?</h3>
+        <p class="modal-text" id="deleteModalText">This will permanently delete this thread and all of its messages.</p>
+        <div class="modal-actions">
+            <button class="modal-button" onclick="closeDeleteModal()">Cancel</button>
+            <button class="modal-button danger" onclick="confirmDeleteCurrentThread()">Delete</button>
+        </div>
+    </div>
+</div>
 
 <script>
 
@@ -848,6 +954,7 @@ async function sendMessage() {
 
 
     input.value = "";
+    autoResizeInput();
     input.disabled = true;
     button.disabled = true;
 
@@ -906,20 +1013,24 @@ async function sendMessage() {
 /* ENTER TO SEND */
 
 
-document
-    .getElementById("input")
-    .addEventListener(
-        "keydown",
-        function(event) {
+const messageInput = document.getElementById("input");
 
-            if (event.key === "Enter") {
+function autoResizeInput() {
+    messageInput.style.height = "auto";
+    const nextHeight = Math.min(messageInput.scrollHeight, 180);
+    messageInput.style.height = nextHeight + "px";
+    messageInput.style.overflowY =
+        messageInput.scrollHeight > 180 ? "auto" : "hidden";
+}
 
-                event.preventDefault();
+messageInput.addEventListener("input", autoResizeInput);
 
-                sendMessage();
-            }
-        }
-    );
+messageInput.addEventListener("keydown", function(event) {
+    if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+    }
+});
 
 
 document.getElementById("passwordInput").addEventListener("keydown", function(event) {
@@ -928,6 +1039,341 @@ document.getElementById("passwordInput").addEventListener("keydown", function(ev
         submitAuth();
     }
 });
+
+
+
+/* -------------------------
+   POLISHED THREAD UI OVERRIDES
+------------------------- */
+
+let selectedThreadActionId = null;
+
+function renderThreadTabs() {
+    const list = document.getElementById("threadList");
+    list.innerHTML = "";
+
+    threads.forEach(thread => {
+        const row = document.createElement("div");
+        row.className = "thread-row";
+        if (thread.id === currentThreadId) row.classList.add("active");
+
+        const button = document.createElement("button");
+        button.className = "thread-item";
+        if (thread.id === currentThreadId) button.classList.add("active");
+        button.textContent = thread.title;
+        button.title = thread.title;
+        button.onclick = () => selectThread(thread.id);
+
+        const actions = document.createElement("button");
+        actions.className = "thread-actions-button";
+        actions.textContent = "⋯";
+        actions.title = "Thread options";
+        actions.setAttribute("aria-label", `Options for ${thread.title}`);
+        actions.onclick = (event) => openSidebarThreadMenu(event, thread.id, row);
+
+        row.appendChild(button);
+        row.appendChild(actions);
+        list.appendChild(row);
+    });
+
+    updateCurrentThreadTitle();
+}
+
+function updateCurrentThreadTitle() {
+    const titleElement = document.getElementById("currentThreadTitle");
+    const thread = threads.find(t => t.id === currentThreadId);
+    titleElement.textContent = thread ? thread.title : "No thread selected";
+}
+
+function openSidebarThreadMenu(event, threadId, row) {
+    event.stopPropagation();
+    selectedThreadActionId = threadId;
+
+    document.querySelectorAll(".thread-row.menu-open")
+        .forEach(el => el.classList.remove("menu-open"));
+    row.classList.add("menu-open");
+
+    const menu = document.getElementById("sidebarThreadMenu");
+    const rect = event.currentTarget.getBoundingClientRect();
+
+    menu.style.left = `${Math.min(rect.right + 6, window.innerWidth - 160)}px`;
+    menu.style.top = `${Math.min(rect.top, window.innerHeight - 100)}px`;
+    menu.classList.add("open");
+}
+
+function closeSidebarThreadMenu() {
+    const menu = document.getElementById("sidebarThreadMenu");
+    menu.classList.remove("open");
+    document.querySelectorAll(".thread-row.menu-open")
+        .forEach(el => el.classList.remove("menu-open"));
+}
+
+document.addEventListener("click", function(event) {
+    const menu = document.getElementById("sidebarThreadMenu");
+    if (menu && !menu.contains(event.target)) closeSidebarThreadMenu();
+});
+
+let textModalMode = null;
+
+function openTextModal(mode) {
+    textModalMode = mode;
+
+    const input = document.getElementById("textModalInput");
+    const title = document.getElementById("textModalTitle");
+    const text = document.getElementById("textModalText");
+    const confirmButton = document.getElementById("textModalConfirmButton");
+
+    if (mode === "create") {
+        title.textContent = "New thread";
+        text.textContent = "Choose a name for this thread.";
+        input.value = "New Thread";
+        confirmButton.textContent = "Create";
+    } else {
+        const thread = threads.find(t => t.id === selectedThreadActionId);
+        if (!thread) return;
+
+        title.textContent = "Rename thread";
+        text.textContent = "Enter a new name for this thread.";
+        input.value = thread.title;
+        confirmButton.textContent = "Save";
+    }
+
+    document.getElementById("textModal").classList.add("open");
+    setTimeout(() => {
+        input.focus();
+        input.select();
+    }, 0);
+}
+
+function closeTextModal() {
+    document.getElementById("textModal").classList.remove("open");
+    textModalMode = null;
+}
+
+async function submitTextModal() {
+    const cleanTitle = document.getElementById("textModalInput").value.trim();
+    if (!cleanTitle) return;
+
+    if (textModalMode === "create") {
+        const res = await apiFetch("/threads", {
+            method: "POST",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({title: cleanTitle})
+        });
+
+        if (!res.ok) {
+            alert("Could not create thread.");
+            return;
+        }
+
+        const newThread = await res.json();
+        closeTextModal();
+        await loadThreads(newThread.id);
+        document.getElementById("input").focus();
+    } else {
+        const threadId = selectedThreadActionId;
+        if (threadId === null) return;
+
+        const res = await apiFetch(`/threads/${threadId}`, {
+            method: "PATCH",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({title: cleanTitle})
+        });
+
+        if (!res.ok) {
+            alert("Could not rename thread.");
+            return;
+        }
+
+        closeTextModal();
+        await loadThreads(currentThreadId);
+    }
+}
+
+function createThread() {
+    selectedThreadActionId = null;
+    openTextModal("create");
+}
+
+function renameSelectedThread() {
+    closeSidebarThreadMenu();
+    if (selectedThreadActionId === null) return;
+    openTextModal("rename");
+}
+
+function deleteSelectedThread() {
+    closeSidebarThreadMenu();
+    if (selectedThreadActionId === null) return;
+
+    const thread = threads.find(t => t.id === selectedThreadActionId);
+    if (!thread) return;
+
+    document.getElementById("deleteModalText").textContent =
+        `Delete "${thread.title}" and all of its messages? This cannot be undone.`;
+
+    document.getElementById("deleteModal").classList.add("open");
+}
+
+function closeDeleteModal() {
+    document.getElementById("deleteModal").classList.remove("open");
+}
+
+async function confirmDeleteCurrentThread() {
+    if (selectedThreadActionId === null) return;
+
+    const deletingId = selectedThreadActionId;
+    const res = await apiFetch(`/threads/${deletingId}`, {method:"DELETE"});
+
+    if (!res.ok) {
+        alert("Could not delete thread.");
+        return;
+    }
+
+    closeDeleteModal();
+
+    if (currentThreadId === deletingId) {
+        currentThreadId = null;
+    }
+
+    selectedThreadActionId = null;
+    await loadThreads();
+}
+
+document.getElementById("textModalInput").addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        event.preventDefault();
+        submitTextModal();
+    } else if (event.key === "Escape") {
+        closeTextModal();
+    }
+});
+
+document.getElementById("textModal").addEventListener("click", function(event) {
+    if (event.target === this) closeTextModal();
+});
+
+document.getElementById("deleteModal").addEventListener("click", function(event) {
+    if (event.target === this) closeDeleteModal();
+});
+
+
+/* -------------------------
+   OPTIMISTIC MESSAGE RENDERING
+------------------------- */
+
+function appendOptimisticUserMessage(text) {
+    const box = document.getElementById("messages");
+
+    const empty = box.querySelector(".empty-state");
+    if (empty) empty.remove();
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "message user-message";
+    wrapper.id = "optimisticUserMessage";
+
+    const header = document.createElement("div");
+    header.className = "message-header";
+    header.textContent = "You";
+
+    const content = document.createElement("div");
+    content.className = "message-content";
+    content.textContent = text;
+
+    wrapper.appendChild(header);
+    wrapper.appendChild(content);
+    box.appendChild(wrapper);
+
+    box.scrollTop = box.scrollHeight;
+}
+
+function appendThinkingMessage() {
+    const box = document.getElementById("messages");
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "message assistant-message";
+    wrapper.id = "optimisticThinkingMessage";
+
+    const header = document.createElement("div");
+    header.className = "message-header";
+    header.textContent = "Assistant";
+
+    const content = document.createElement("div");
+    content.className = "message-content";
+
+    const dots = document.createElement("div");
+    dots.className = "thinking-dots";
+    dots.innerHTML = "<span></span><span></span><span></span>";
+
+    content.appendChild(dots);
+    wrapper.appendChild(header);
+    wrapper.appendChild(content);
+    box.appendChild(wrapper);
+
+    box.scrollTop = box.scrollHeight;
+}
+
+function removeOptimisticMessages() {
+    document.getElementById("optimisticUserMessage")?.remove();
+    document.getElementById("optimisticThinkingMessage")?.remove();
+}
+
+
+/* -------------------------
+   REPLACE SEND MESSAGE
+------------------------- */
+
+async function sendMessage() {
+    if (currentThreadId === null) {
+        createThread();
+        return;
+    }
+
+    const input = document.getElementById("input");
+    const button = document.getElementById("sendButton");
+    const status = document.getElementById("status");
+
+    const text = input.value.trim();
+    if (!text) return;
+
+    input.value = "";
+    autoResizeInput();
+    input.disabled = true;
+    button.disabled = true;
+    status.textContent = "";
+
+    appendOptimisticUserMessage(text);
+    appendThinkingMessage();
+
+    try {
+        const res = await apiFetch("/chat", {
+            method: "POST",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({
+                thread_id: currentThreadId,
+                content: text
+            })
+        });
+
+        if (!res.ok) throw new Error("Chat request failed");
+
+        removeOptimisticMessages();
+        await loadMessages();
+    }
+    catch (error) {
+        console.error(error);
+
+        removeOptimisticMessages();
+        status.textContent = "Something went wrong. Please try again.";
+        await loadMessages();
+    }
+    finally {
+        input.disabled = false;
+        button.disabled = false;
+        input.focus();
+    }
+}
+
+
 
 /* INITIAL LOAD */
 
@@ -944,6 +1390,7 @@ async function initialize() {
     }
 }
 
+autoResizeInput();
 initialize();
 
 </script>
