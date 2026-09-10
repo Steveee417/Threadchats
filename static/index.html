@@ -9,6 +9,11 @@
     <!-- Markdown renderer -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 
+    <!-- Syntax highlighting for fenced code blocks -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/common.min.js"></script>
+
     <style>
         * {
             box-sizing: border-box;
@@ -193,15 +198,73 @@
         }
 
         .message-content pre {
+            position: relative;
             background: #1e1e1e;
             color: #f5f5f5;
-            padding: 14px;
-            border-radius: 8px;
+            padding: 42px 14px 14px;
+            border-radius: 10px;
             overflow-x: auto;
+            margin: 14px 0;
         }
 
         .message-content code {
-            font-family: Menlo, Monaco, monospace;
+            font-family: Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        }
+
+        .message-content :not(pre) > code {
+            background: #f1f1f3;
+            border: 1px solid #e5e5e8;
+            border-radius: 5px;
+            padding: 2px 5px;
+            font-size: 0.92em;
+        }
+
+        .message-content pre code {
+            display: block;
+            padding: 0;
+            background: transparent;
+            font-size: 14px;
+            line-height: 1.55;
+            white-space: pre;
+        }
+
+        .code-block-toolbar {
+            position: absolute;
+            top: 7px;
+            left: 10px;
+            right: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            pointer-events: none;
+        }
+
+        .code-language {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: #a7a7ad;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 12px;
+            text-transform: lowercase;
+        }
+
+        .copy-code-button {
+            flex-shrink: 0;
+            border: 1px solid #555;
+            background: #2b2b2b;
+            color: #e8e8e8;
+            border-radius: 7px;
+            padding: 5px 9px;
+            font-size: 12px;
+            cursor: pointer;
+            pointer-events: auto;
+        }
+
+        .copy-code-button:hover {
+            background: #3a3a3a;
         }
 
         .empty-state {
@@ -853,6 +916,62 @@ async function deleteCurrentThread() {
 
 
 /* -------------------------
+   CODE BLOCK ENHANCEMENTS
+------------------------- */
+
+function enhanceCodeBlocks(container) {
+    if (!container) return;
+
+    container.querySelectorAll("pre code").forEach(code => {
+        if (window.hljs && !code.dataset.highlighted) {
+            hljs.highlightElement(code);
+        }
+
+        const pre = code.parentElement;
+        if (!pre || pre.querySelector(".code-block-toolbar")) return;
+
+        const toolbar = document.createElement("div");
+        toolbar.className = "code-block-toolbar";
+
+        const language = document.createElement("span");
+        language.className = "code-language";
+
+        const languageClass = Array.from(code.classList)
+            .find(name => name.startsWith("language-"));
+
+        language.textContent = languageClass
+            ? languageClass.replace("language-", "")
+            : "code";
+
+        const copyButton = document.createElement("button");
+        copyButton.className = "copy-code-button";
+        copyButton.type = "button";
+        copyButton.textContent = "Copy";
+
+        copyButton.addEventListener("click", async () => {
+            try {
+                await navigator.clipboard.writeText(code.textContent);
+                copyButton.textContent = "Copied";
+                setTimeout(() => {
+                    copyButton.textContent = "Copy";
+                }, 1400);
+            } catch (error) {
+                console.error("Could not copy code:", error);
+                copyButton.textContent = "Copy failed";
+                setTimeout(() => {
+                    copyButton.textContent = "Copy";
+                }, 1400);
+            }
+        });
+
+        toolbar.appendChild(language);
+        toolbar.appendChild(copyButton);
+        pre.appendChild(toolbar);
+    });
+}
+
+
+/* -------------------------
    MESSAGES
 ------------------------- */
 
@@ -929,6 +1048,8 @@ async function loadMessages() {
         if (message.role === "assistant") {
             content.innerHTML =
                 marked.parse(message.content);
+
+            enhanceCodeBlocks(content);
         }
         else {
             content.textContent =
