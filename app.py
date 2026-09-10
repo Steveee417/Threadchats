@@ -105,6 +105,23 @@ def init_db() -> None:
         )
 
         # -------------------------
+        # Memory groups table
+        # -------------------------
+
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS memory_groups (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                name TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                FOREIGN KEY (user_id)
+                    REFERENCES users(id)
+            )
+            """
+        )
+
+        # -------------------------
         # Threads table
         # -------------------------
 
@@ -134,6 +151,72 @@ def init_db() -> None:
                 ALTER TABLE threads
                 ADD COLUMN user_id INTEGER
                 """
+            )
+
+        if "memory_group_id" not in thread_column_names:
+            conn.execute(
+                """
+                ALTER TABLE threads
+                ADD COLUMN memory_group_id INTEGER
+                """
+            )
+
+        # Existing users get a default General group.
+        # Existing threads stay together in that group so current behavior is preserved.
+        existing_users = conn.execute(
+            """
+            SELECT id
+            FROM users
+            ORDER BY id
+            """
+        ).fetchall()
+
+        for user in existing_users:
+            user_id = user["id"]
+
+            general_group = conn.execute(
+                """
+                SELECT id
+                FROM memory_groups
+                WHERE user_id = ?
+                  AND name = 'General'
+                ORDER BY id
+                LIMIT 1
+                """,
+                (user_id,),
+            ).fetchone()
+
+            if general_group:
+                general_group_id = general_group["id"]
+            else:
+                cur = conn.execute(
+                    """
+                    INSERT INTO memory_groups (
+                        user_id,
+                        name,
+                        created_at
+                    )
+                    VALUES (?, ?, ?)
+                    """,
+                    (
+                        user_id,
+                        "General",
+                        now_iso(),
+                    ),
+                )
+                general_group_id = cur.lastrowid
+
+            conn.execute(
+                """
+                UPDATE threads
+                SET memory_group_id = ?
+                WHERE user_id = ?
+                  AND memory_group_id IS NULL
+                """,
+                (
+                    general_group_id,
+                    user_id,
+                ),
             )
 
         # -------------------------
@@ -362,6 +445,18 @@ class ThreadRename(BaseModel):
     title: str
 
 
+class MemoryGroupCreate(BaseModel):
+    name: str = "General"
+
+
+class MemoryGroupRename(BaseModel):
+    name: str
+
+
+class ThreadMove(BaseModel):
+    memory_group_id: int
+
+
 class ChatRequest(BaseModel):
     thread_id: int
     content: str
@@ -434,6 +529,37 @@ def signup(req: SignupRequest):
                     """,
                     (user_id,),
                 )
+
+            group_cursor = conn.execute(
+                """
+                INSERT INTO memory_groups (
+                    user_id,
+                    name,
+                    created_at
+                )
+                VALUES (?, ?, ?)
+                """,
+                (
+                    user_id,
+                    "General",
+                    now_iso(),
+                ),
+            )
+
+            general_group_id = group_cursor.lastrowid
+
+            conn.execute(
+                """
+                UPDATE threads
+                SET memory_group_id = ?
+                WHERE user_id = ?
+                  AND memory_group_id IS NULL
+                """,
+                (
+                    general_group_id,
+                    user_id,
+                ),
+            )
 
         return {
             "user_id": user_id,
@@ -566,6 +692,209 @@ def ensure_thread_owner(
 
 
 # --------------------------------------------------
+# Memory groups
+# --------------------------------------------------
+
+def ensure_memory_group_owner(
+    memory_group_id: int,
+    user_id: int,
+) -> None:
+    with get_conn() as conn:
+        group = conn.execute(
+            """
+            SELECT id
+            FROM memory_groups
+            WHERE id = ?
+              AND user_id = ?
+            """,
+            (
+                memory_group_id,
+                user_id,
+            ),
+        ).fetchone()
+
+    if not group:
+        raise HTTPException(
+            status_code=404,
+            detail="Memory group not found",
+        )
+
+
+def get_or_create_general_group(
+    conn: sqlite3.Connection,
+    user_id: int,
+) -> int:
+    group = conn.execute(
+        """
+        SELECT id
+        FROM memory_groups
+        WHERE user_id = ?
+          AND name = 'General'
+        ORDER BY id
+        LIMIT 1
+        """,
+        (user_id,),
+    ).fetchone()
+
+    if group:
+        return group["id"]
+
+    cur = conn.execute(
+        """
+        INSERT INTO memory_groups (
+            user_id,
+            name,
+            created_at
+        )
+        VALUES (?, ?, ?)
+        """,
+        (
+            user_id,
+            "General",
+            now_iso(),
+        ),
+    )
+
+    return cur.lastrowid
+
+
+@app.get("/memory-groups")
+def list_memory_groups(request: Request):
+    user_id = get_current_user_id(request)
+
+    with get_conn() as conn:
+        rows = conn.execute(
+            """
+            SELECT *
+            FROM memory_groups
+            WHERE user_id = ?
+            ORDER BY id
+            """,
+            (user_id,),
+        ).fetchall()
+
+    return [dict(row) for row in rows]
+
+
+@app.post("/memory-groups")
+def create_memory_group(
+    payload: MemoryGroupCreate,
+    request: Request,
+):
+    user_id = get_current_user_id(request)
+    name = payload.name.strip()
+
+    if not name:
+        raise HTTPException(
+            status_code=400,
+            detail="Memory group name cannot be empty",
+        )
+
+    with get_conn() as conn:
+        cur = conn.execute(
+            """
+            INSERT INTO memory_groups (
+                user_id,
+                name,
+                created_at
+            )
+            VALUES (?, ?, ?)
+            """,
+            (
+                user_id,
+                name,
+                now_iso(),
+            ),
+        )
+
+        row = conn.execute(
+            """
+            SELECT *
+            FROM memory_groups
+            WHERE id = ?
+              AND user_id = ?
+            """,
+            (
+                cur.lastrowid,
+                user_id,
+            ),
+        ).fetchone()
+
+    return dict(row)
+
+
+@app.patch("/memory-groups/{memory_group_id}")
+def rename_memory_group(
+    memory_group_id: int,
+    payload: MemoryGroupRename,
+    request: Request,
+):
+    user_id = get_current_user_id(request)
+    name = payload.name.strip()
+
+    if not name:
+        raise HTTPException(
+            status_code=400,
+            detail="Memory group name cannot be empty",
+        )
+
+    with get_conn() as conn:
+        result = conn.execute(
+            """
+            UPDATE memory_groups
+            SET name = ?
+            WHERE id = ?
+              AND user_id = ?
+            """,
+            (
+                name,
+                memory_group_id,
+                user_id,
+            ),
+        )
+
+        if result.rowcount == 0:
+            raise HTTPException(
+                status_code=404,
+                detail="Memory group not found",
+            )
+
+    return {"ok": True}
+
+
+@app.patch("/threads/{thread_id}/memory-group")
+def move_thread_to_memory_group(
+    thread_id: int,
+    payload: ThreadMove,
+    request: Request,
+):
+    user_id = get_current_user_id(request)
+
+    ensure_thread_owner(thread_id, user_id)
+    ensure_memory_group_owner(
+        payload.memory_group_id,
+        user_id,
+    )
+
+    with get_conn() as conn:
+        conn.execute(
+            """
+            UPDATE threads
+            SET memory_group_id = ?
+            WHERE id = ?
+              AND user_id = ?
+            """,
+            (
+                payload.memory_group_id,
+                thread_id,
+                user_id,
+            ),
+        )
+
+    return {"ok": True}
+
+
+# --------------------------------------------------
 # Threads
 # --------------------------------------------------
 
@@ -597,19 +926,26 @@ def create_thread(
     title = payload.title.strip() or "New Thread"
 
     with get_conn() as conn:
+        general_group_id = get_or_create_general_group(
+            conn,
+            user_id,
+        )
+
         cur = conn.execute(
             """
             INSERT INTO threads (
                 title,
                 created_at,
-                user_id
+                user_id,
+                memory_group_id
             )
-            VALUES (?, ?, ?)
+            VALUES (?, ?, ?, ?)
             """,
             (
                 title,
                 now_iso(),
                 user_id,
+                general_group_id,
             ),
         )
 
@@ -874,6 +1210,39 @@ def cosine_similarity(
     return dot_product / (magnitude_a * magnitude_b)
 
 
+def get_thread_memory_group_id(
+    thread_id: int,
+    user_id: int,
+) -> int:
+    with get_conn() as conn:
+        row = conn.execute(
+            """
+            SELECT memory_group_id
+            FROM threads
+            WHERE id = ?
+              AND user_id = ?
+            """,
+            (
+                thread_id,
+                user_id,
+            ),
+        ).fetchone()
+
+    if not row:
+        raise HTTPException(
+            status_code=404,
+            detail="Thread not found",
+        )
+
+    if row["memory_group_id"] is None:
+        raise HTTPException(
+            status_code=500,
+            detail="Thread has no memory group",
+        )
+
+    return row["memory_group_id"]
+
+
 # --------------------------------------------------
 # Semantic cross-thread retrieval
 # --------------------------------------------------
@@ -885,6 +1254,11 @@ def semantic_cross_thread_search(
     query_embedding: list[float],
 ):
     del query_text
+
+    memory_group_id = get_thread_memory_group_id(
+        current_thread_id,
+        user_id,
+    )
 
     with get_conn() as conn:
         candidates = conn.execute(
@@ -900,6 +1274,7 @@ def semantic_cross_thread_search(
                 ON threads.id = messages.thread_id
             WHERE messages.thread_id != ?
               AND threads.user_id = ?
+              AND threads.memory_group_id = ?
               AND messages.role = 'user'
             ORDER BY messages.id DESC
             LIMIT ?
@@ -907,6 +1282,7 @@ def semantic_cross_thread_search(
             (
                 current_thread_id,
                 user_id,
+                memory_group_id,
                 MAX_CROSS_THREAD_CANDIDATES,
             ),
         ).fetchall()
@@ -963,6 +1339,7 @@ def semantic_cross_thread_search(
                 ON threads.id = messages.thread_id
             WHERE messages.thread_id != ?
               AND threads.user_id = ?
+              AND threads.memory_group_id = ?
               AND messages.role = 'user'
             ORDER BY messages.id DESC
             LIMIT ?
@@ -970,6 +1347,7 @@ def semantic_cross_thread_search(
             (
                 current_thread_id,
                 user_id,
+                memory_group_id,
                 MAX_CROSS_THREAD_CANDIDATES,
             ),
         ).fetchall()
@@ -1027,6 +1405,11 @@ def keyword_cross_thread_search(
     user_id: int,
     query_text: str,
 ):
+    memory_group_id = get_thread_memory_group_id(
+        current_thread_id,
+        user_id,
+    )
+
     query_words = {
         word.lower().strip(
             ".,!?;:\"'()[]{}"
@@ -1046,6 +1429,7 @@ def keyword_cross_thread_search(
                 ON threads.id = messages.thread_id
             WHERE messages.thread_id != ?
               AND threads.user_id = ?
+              AND threads.memory_group_id = ?
               AND messages.role = 'user'
             ORDER BY messages.id DESC
             LIMIT 200
@@ -1053,6 +1437,7 @@ def keyword_cross_thread_search(
             (
                 current_thread_id,
                 user_id,
+                memory_group_id,
             ),
         ).fetchall()
 

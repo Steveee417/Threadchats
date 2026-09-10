@@ -415,6 +415,20 @@
             .thread-actions-button { opacity:1; }
         }
 
+        /* MEMORY GROUPS */
+        .sidebar-actions { display:flex; gap:7px; }
+        .sidebar-actions .sidebar-new { flex:1; }
+        .sidebar-new.secondary { flex:0 0 42px; text-align:center; padding:10px 0; }
+        .memory-group { margin-bottom:12px; }
+        .memory-group-header { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:7px 8px 5px; color:#777; font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+        .memory-group-title { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .memory-group-actions { border:0; background:transparent; color:#777; cursor:pointer; border-radius:6px; padding:2px 5px; font-size:15px; }
+        .memory-group-actions:hover { background:#e5e5e7; color:#222; }
+        .move-group-list { display:flex; flex-direction:column; gap:6px; margin-top:8px; }
+        .move-group-option { width:100%; border:1px solid #dedee1; background:white; border-radius:9px; padding:10px 12px; cursor:pointer; text-align:left; font-size:14px; }
+        .move-group-option:hover { background:#f4f4f5; }
+        .move-group-option.current { background:#f0f0f1; font-weight:600; }
+
     </style>
 </head>
 
@@ -439,7 +453,10 @@
     <aside class="sidebar">
         <div class="sidebar-top">
             <div class="brand">ThreadChat</div>
-            <button class="sidebar-new" onclick="createThread()">+ New thread</button>
+            <div class="sidebar-actions">
+                <button class="sidebar-new" onclick="createThread()">+ New thread</button>
+                <button class="sidebar-new secondary" onclick="openGroupModal('create')" title="New memory group">+</button>
+            </div>
         </div>
         <div class="thread-list" id="threadList"></div>
         <div class="sidebar-account">
@@ -467,6 +484,7 @@
 
 <div class="sidebar-thread-menu" id="sidebarThreadMenu">
     <button onclick="renameSelectedThread()">Rename</button>
+    <button onclick="openMoveGroupModal()">Move to group</button>
     <button class="danger" onclick="deleteSelectedThread()">Delete</button>
 </div>
 
@@ -482,6 +500,25 @@
     </div>
 </div>
 
+<div class="modal-backdrop" id="groupModal">
+    <div class="modal-card">
+        <h3 class="modal-title" id="groupModalTitle">New memory group</h3>
+        <p class="modal-text" id="groupModalText">Threads in the same group can share cross-thread memory.</p>
+        <input class="modal-input" id="groupModalInput" type="text" maxlength="100">
+        <div class="modal-actions">
+            <button class="modal-button" onclick="closeGroupModal()">Cancel</button>
+            <button class="modal-button primary" id="groupModalConfirmButton" onclick="submitGroupModal()">Create</button>
+        </div>
+    </div>
+</div>
+<div class="modal-backdrop" id="moveGroupModal">
+    <div class="modal-card">
+        <h3 class="modal-title">Move thread</h3>
+        <p class="modal-text">Choose the memory group for this thread.</p>
+        <div class="move-group-list" id="moveGroupList"></div>
+        <div class="modal-actions"><button class="modal-button" onclick="closeMoveGroupModal()">Cancel</button></div>
+    </div>
+</div>
 <div class="modal-backdrop" id="deleteModal">
     <div class="modal-card">
         <h3 class="modal-title">Delete thread?</h3>
@@ -595,6 +632,7 @@ async function logout() {
 
 
 let threads = [];
+let memoryGroups = [];
 let currentThreadId = null;
 
 
@@ -605,8 +643,12 @@ let currentThreadId = null;
 
 async function loadThreads(preferredThreadId = null) {
 
-    const res = await apiFetch("/threads");
-    threads = await res.json();
+    const [threadRes, groupRes] = await Promise.all([
+        apiFetch("/threads"),
+        apiFetch("/memory-groups")
+    ]);
+    threads = await threadRes.json();
+    memoryGroups = await groupRes.json();
 
     if (threads.length === 0) {
         currentThreadId = null;
@@ -1052,28 +1094,55 @@ function renderThreadTabs() {
     const list = document.getElementById("threadList");
     list.innerHTML = "";
 
-    threads.forEach(thread => {
-        const row = document.createElement("div");
-        row.className = "thread-row";
-        if (thread.id === currentThreadId) row.classList.add("active");
+    memoryGroups.forEach(group => {
+        const groupBox = document.createElement("div");
+        groupBox.className = "memory-group";
 
-        const button = document.createElement("button");
-        button.className = "thread-item";
-        if (thread.id === currentThreadId) button.classList.add("active");
-        button.textContent = thread.title;
-        button.title = thread.title;
-        button.onclick = () => selectThread(thread.id);
+        const header = document.createElement("div");
+        header.className = "memory-group-header";
 
-        const actions = document.createElement("button");
-        actions.className = "thread-actions-button";
-        actions.textContent = "⋯";
-        actions.title = "Thread options";
-        actions.setAttribute("aria-label", `Options for ${thread.title}`);
-        actions.onclick = (event) => openSidebarThreadMenu(event, thread.id, row);
+        const title = document.createElement("span");
+        title.className = "memory-group-title";
+        title.textContent = group.name;
+        title.title = group.name;
 
-        row.appendChild(button);
-        row.appendChild(actions);
-        list.appendChild(row);
+        const groupActions = document.createElement("button");
+        groupActions.className = "memory-group-actions";
+        groupActions.textContent = "⋯";
+        groupActions.title = "Rename group";
+        groupActions.onclick = (event) => {
+            event.stopPropagation();
+            openGroupModal("rename", group.id);
+        };
+
+        header.appendChild(title);
+        header.appendChild(groupActions);
+        groupBox.appendChild(header);
+
+        threads.filter(thread => thread.memory_group_id === group.id).forEach(thread => {
+            const row = document.createElement("div");
+            row.className = "thread-row";
+            if (thread.id === currentThreadId) row.classList.add("active");
+
+            const button = document.createElement("button");
+            button.className = "thread-item";
+            if (thread.id === currentThreadId) button.classList.add("active");
+            button.textContent = thread.title;
+            button.title = thread.title;
+            button.onclick = () => selectThread(thread.id);
+
+            const actions = document.createElement("button");
+            actions.className = "thread-actions-button";
+            actions.textContent = "⋯";
+            actions.title = "Thread options";
+            actions.onclick = (event) => openSidebarThreadMenu(event, thread.id, row);
+
+            row.appendChild(button);
+            row.appendChild(actions);
+            groupBox.appendChild(row);
+        });
+
+        list.appendChild(groupBox);
     });
 
     updateCurrentThreadTitle();
@@ -1254,6 +1323,125 @@ document.getElementById("textModal").addEventListener("click", function(event) {
 
 document.getElementById("deleteModal").addEventListener("click", function(event) {
     if (event.target === this) closeDeleteModal();
+});
+
+
+/* -------------------------
+   MEMORY GROUP UI
+------------------------- */
+
+let groupModalMode = null;
+let selectedGroupId = null;
+
+function openGroupModal(mode, groupId = null) {
+    closeSidebarThreadMenu();
+    groupModalMode = mode;
+    selectedGroupId = groupId;
+
+    const input = document.getElementById("groupModalInput");
+    const title = document.getElementById("groupModalTitle");
+    const info = document.getElementById("groupModalText");
+    const confirm = document.getElementById("groupModalConfirmButton");
+
+    if (mode === "create") {
+        title.textContent = "New memory group";
+        info.textContent = "Threads in the same group can share cross-thread memory.";
+        input.value = "";
+        input.placeholder = "Group name";
+        confirm.textContent = "Create";
+    } else {
+        const group = memoryGroups.find(g => g.id === groupId);
+        if (!group) return;
+        title.textContent = "Rename memory group";
+        info.textContent = "Choose a new name for this group.";
+        input.value = group.name;
+        confirm.textContent = "Save";
+    }
+
+    document.getElementById("groupModal").classList.add("open");
+    setTimeout(() => { input.focus(); if (mode === "rename") input.select(); }, 0);
+}
+
+function closeGroupModal() {
+    document.getElementById("groupModal").classList.remove("open");
+    groupModalMode = null;
+    selectedGroupId = null;
+}
+
+async function submitGroupModal() {
+    const name = document.getElementById("groupModalInput").value.trim();
+    if (!name) return;
+
+    const url = groupModalMode === "create"
+        ? "/memory-groups"
+        : `/memory-groups/${selectedGroupId}`;
+
+    const res = await apiFetch(url, {
+        method: groupModalMode === "create" ? "POST" : "PATCH",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({name})
+    });
+
+    if (!res.ok) { alert("Could not save memory group."); return; }
+
+    closeGroupModal();
+    await loadThreads(currentThreadId);
+}
+
+function openMoveGroupModal() {
+    closeSidebarThreadMenu();
+    if (selectedThreadActionId === null) return;
+
+    const thread = threads.find(t => t.id === selectedThreadActionId);
+    if (!thread) return;
+
+    const list = document.getElementById("moveGroupList");
+    list.innerHTML = "";
+
+    memoryGroups.forEach(group => {
+        const button = document.createElement("button");
+        button.className = "move-group-option";
+        if (thread.memory_group_id === group.id) {
+            button.classList.add("current");
+            button.textContent = `${group.name} (current)`;
+        } else {
+            button.textContent = group.name;
+        }
+        button.onclick = () => moveSelectedThreadToGroup(group.id);
+        list.appendChild(button);
+    });
+
+    document.getElementById("moveGroupModal").classList.add("open");
+}
+
+function closeMoveGroupModal() {
+    document.getElementById("moveGroupModal").classList.remove("open");
+}
+
+async function moveSelectedThreadToGroup(groupId) {
+    if (selectedThreadActionId === null) return;
+
+    const res = await apiFetch(`/threads/${selectedThreadActionId}/memory-group`, {
+        method: "PATCH",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({memory_group_id: groupId})
+    });
+
+    if (!res.ok) { alert("Could not move thread."); return; }
+
+    closeMoveGroupModal();
+    await loadThreads(currentThreadId);
+}
+
+document.getElementById("groupModalInput").addEventListener("keydown", function(event) {
+    if (event.key === "Enter") { event.preventDefault(); submitGroupModal(); }
+    else if (event.key === "Escape") closeGroupModal();
+});
+document.getElementById("groupModal").addEventListener("click", function(event) {
+    if (event.target === this) closeGroupModal();
+});
+document.getElementById("moveGroupModal").addEventListener("click", function(event) {
+    if (event.target === this) closeMoveGroupModal();
 });
 
 
