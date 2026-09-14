@@ -8,6 +8,10 @@
 
     <!-- Markdown renderer -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
 
     <!-- Syntax highlighting for fenced code blocks -->
     <link rel="stylesheet"
@@ -492,7 +496,328 @@
         .move-group-option:hover { background:#f4f4f5; }
         .move-group-option.current { background:#f0f0f1; font-weight:600; }
 
-    </style>
+    
+        /* -------------------------
+           ATTACHMENT COMPOSER UI
+        ------------------------- */
+
+        .composer-attachments {
+            display: none;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .composer-attachments.visible {
+            display: flex;
+        }
+
+        .attachment-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            max-width: 260px;
+            padding: 7px 9px;
+            border: 1px solid #d8d8dc;
+            border-radius: 10px;
+            background: #f7f7f8;
+            font-size: 13px;
+        }
+
+        .attachment-thumb {
+            width: 36px;
+            height: 36px;
+            border-radius: 7px;
+            object-fit: cover;
+            flex-shrink: 0;
+            background: #e8e8eb;
+        }
+
+        .attachment-file-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #e8e8eb;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .attachment-meta {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .attachment-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .attachment-size {
+            margin-top: 2px;
+            color: #777;
+            font-size: 11px;
+        }
+
+        .attachment-remove {
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 18px;
+            line-height: 1;
+            padding: 0 2px;
+        }
+
+        .attachment-button {
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            border: 1px solid #d8d8dc;
+            border-radius: 10px;
+            background: #fff;
+            cursor: pointer;
+            font-size: 21px;
+            line-height: 1;
+        }
+
+        .attachment-button:hover {
+            background: #f3f3f4;
+        }
+
+        .attachment-input {
+            display: none;
+        }
+
+
+        /* MESSAGE ATTACHMENTS */
+        .message-attachments {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .message.user-message .message-attachments {
+            justify-content: flex-end;
+        }
+
+        .message-attachment-image {
+            display: block;
+            max-width: 360px;
+            max-height: 320px;
+            width: auto;
+            height: auto;
+            border-radius: 14px;
+            border: 1px solid #e1e1e4;
+            object-fit: contain;
+            background: #f7f7f8;
+        }
+
+        .message-file-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            max-width: 320px;
+            padding: 10px 12px;
+            border: 1px solid #dcdce0;
+            border-radius: 12px;
+            background: #f7f7f8;
+        }
+
+        .message-file-icon {
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            background: #e6e6e9;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .message-file-info {
+            min-width: 0;
+        }
+
+        .message-file-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .message-file-size {
+            margin-top: 2px;
+            color: #777;
+            font-size: 11px;
+        }
+
+
+        /* IN-APP ATTACHMENT VIEWER */
+        .message-attachment-link {
+            display: block;
+            text-decoration: none;
+            color: inherit;
+            cursor: pointer;
+        }
+
+        .message-attachment-link:hover .message-attachment-image,
+        .message-attachment-link:hover .message-file-card {
+            opacity: 0.88;
+        }
+
+        .attachment-viewer-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 500;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 28px;
+            background: rgba(0,0,0,.72);
+        }
+
+        .attachment-viewer-backdrop.open {
+            display: flex;
+        }
+
+        .attachment-viewer-card {
+            width: min(1100px, 96vw);
+            height: min(820px, 92vh);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border-radius: 16px;
+            background: #111;
+            box-shadow: 0 24px 70px rgba(0,0,0,.35);
+        }
+
+        .attachment-viewer-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 14px;
+            background: #1b1b1d;
+            color: white;
+        }
+
+        .attachment-viewer-title {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .attachment-viewer-close {
+            width: 34px;
+            height: 34px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: white;
+            cursor: pointer;
+            font-size: 24px;
+        }
+
+        .attachment-viewer-close:hover {
+            background: rgba(255,255,255,.12);
+        }
+
+        .attachment-viewer-body {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: auto;
+            background: #0d0d0e;
+        }
+
+        .attachment-viewer-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .attachment-viewer-pdf {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            background: white;
+        }
+
+
+        .sidebar-bulk-toggle { width:100%; margin-top:8px; border:1px solid #d6d6d6; background:white; border-radius:10px; padding:9px 12px; cursor:pointer; font-size:13px; text-align:left; }
+        .thread-select-checkbox { width:16px; height:16px; margin-left:8px; flex-shrink:0; }
+        .bulk-action-bar { display:none; gap:6px; align-items:center; padding:10px; margin:8px 10px 10px; border:1px solid #dedee1; border-radius:12px; background:white; box-shadow:0 8px 24px rgba(0,0,0,.10); }
+        .bulk-action-bar.open { display:flex; }
+        .bulk-count { flex:1; font-size:12px; color:#666; }
+        .bulk-action-button { border:1px solid #d7d7da; background:white; border-radius:8px; padding:7px 10px; cursor:pointer; font-size:12px; }
+        .bulk-action-button.danger { color:#b42318; }
+        .memory-group.drag-over { background:#e9eefc; outline:2px dashed #7a8cc7; outline-offset:-2px; }
+        .thread-row.dragging { opacity:.45; }
+        .group-actions-menu { position:fixed; width:170px; background:white; border:1px solid #e5e5e5; border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.14); padding:6px; z-index:220; display:none; }
+        .group-actions-menu.open { display:block; }
+        .group-actions-menu button { width:100%; border:0; background:transparent; border-radius:7px; padding:9px 10px; text-align:left; cursor:pointer; font-size:13px; }
+        .group-actions-menu button:hover { background:#f3f3f3; }
+        .group-actions-menu .danger { color:#b42318; }
+        .group-actions-menu button:disabled { opacity:.45; cursor:default; }
+        .katex-display { overflow-x:auto; overflow-y:hidden; padding:4px 0; }
+
+        /* PER-THREAD MODEL SELECTOR */
+        .chat-header-left {
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .model-select {
+            border: 1px solid #d8d8dc;
+            background: white;
+            border-radius: 9px;
+            padding: 7px 10px;
+            font-size: 13px;
+            color: #444;
+            cursor: pointer;
+            outline: none;
+        }
+        .model-select:hover { background: #f7f7f8; }
+        .model-select:disabled { opacity: .55; cursor: default; }
+
+        /* CAPABILITY MODE SELECTOR */
+        .capability-select {
+            border: 1px solid #d8d8dc;
+            background: white;
+            border-radius: 9px;
+            padding: 7px 10px;
+            font-size: 13px;
+            color: #444;
+            cursor: pointer;
+            outline: none;
+        }
+        .capability-select:hover { background: #f7f7f8; }
+        .capability-note {
+            font-size: 11px;
+            color: #777;
+            white-space: nowrap;
+        }
+        @media (max-width: 760px) {
+            .chat-header { height: auto; min-height: 62px; padding-top: 9px; padding-bottom: 9px; }
+            .chat-header-left { flex-wrap: wrap; }
+            .capability-note { display: none; }
+        }
+
+</style>
 </head>
 
 <body>
@@ -520,24 +845,76 @@
                 <button class="sidebar-new" onclick="createThread()">+ New thread</button>
                 <button class="sidebar-new secondary" onclick="openGroupModal('create')" title="New memory group">+</button>
             </div>
+            <button class="sidebar-bulk-toggle" id="bulkSelectToggle" onclick="toggleBulkSelectMode()">Select threads</button>
         </div>
         <div class="thread-list" id="threadList"></div>
+        <div class="bulk-action-bar" id="bulkActionBar">
+            <div class="bulk-count" id="bulkCount">0 selected</div>
+            <button class="bulk-action-button" onclick="openBulkMoveModal()">Move</button>
+            <button class="bulk-action-button danger" onclick="openBulkDeleteConfirm()">Delete</button>
+            <button class="bulk-action-button" onclick="exitBulkSelectMode()">Cancel</button>
+        </div>
         <div class="sidebar-account">
             <span class="account-name" id="loggedInUser"></span>
-            <button class="small-button" onclick="logout()">Log out</button>
+            <select id="languageSelect" class="model-select" onchange="setLanguage(this.value)" title="Interface language">
+                <option value="en">English</option>
+                <option value="zh">简体中文</option>
+                <option value="es">Español</option>
+                <option value="fr">Français</option>
+                <option value="ko">한국어</option>
+                <option value="ja">日本語</option>
+            </select>
+            <button class="small-button" id="logoutButton" onclick="logout()">Log out</button>
         </div>
     </aside>
 
     <main class="main">
         <div class="chat-header">
-            <div class="chat-title" id="currentThreadTitle">Loading threads...</div>
+            <div class="chat-header-left">
+                <div class="chat-title" id="currentThreadTitle">Loading threads...</div>
+                <select
+                    id="modelSelect"
+                    class="model-select"
+                    onchange="changeCurrentThreadModel(this.value)"
+                    disabled
+                ></select>
+                <select
+                    id="capabilitySelect"
+                    class="capability-select"
+                    onchange="updateCapabilityUI()"
+                    title="Choose a ThreadChat capability"
+                >
+                    <option value="chat">Chat</option>
+                    <option value="web">Web search</option>
+                    <option value="research">Deep research</option>
+                    <option value="code">Code</option>
+                    <option id="capabilityImageOption" value="image">Create image</option>
+                </select>
+                <span class="capability-note" id="capabilityNote"></span>
+            </div>
         </div>
 
         <div id="messages"></div>
 
         <div class="composer-wrapper">
             <div class="composer">
-                <textarea id="input" placeholder="Message ThreadChat..." autocomplete="off" rows="1"></textarea>
+                
+                <div id="composerAttachments" class="composer-attachments"></div>
+                <input
+                    id="attachmentInput"
+                    class="attachment-input"
+                    type="file"
+                    multiple
+                    accept="image/png,image/jpeg,image/webp,image/gif,.pdf"
+                >
+                <button
+                    id="attachmentButton"
+                    class="attachment-button"
+                    type="button"
+                    title="Attach files"
+                    aria-label="Attach files"
+                >+</button>
+<textarea id="input" placeholder="Message ThreadChat..." autocomplete="off" rows="1"></textarea>
                 <button id="sendButton" onclick="sendMessage()">Send</button>
             </div>
             <div id="status"></div>
@@ -549,6 +926,12 @@
     <button onclick="renameSelectedThread()">Rename</button>
     <button onclick="openMoveGroupModal()">Move to group</button>
     <button class="danger" onclick="deleteSelectedThread()">Delete</button>
+</div>
+
+<div class="group-actions-menu" id="groupActionsMenu">
+    <button onclick="renameSelectedGroup()">Rename</button>
+    <button id="groupClearAction" onclick="openClearGroupConfirm()">Clear group</button>
+    <button id="groupDeleteAction" class="danger" onclick="openDeleteGroupConfirm()">Delete group</button>
 </div>
 
 <div class="modal-backdrop" id="textModal">
@@ -593,7 +976,518 @@
     </div>
 </div>
 
+
+<div class="modal-backdrop" id="confirmModal">
+    <div class="modal-card">
+        <h3 class="modal-title" id="confirmModalTitle">Confirm</h3>
+        <p class="modal-text" id="confirmModalText"></p>
+        <p class="modal-text" id="confirmModalDetail"></p>
+        <div class="modal-actions">
+            <button class="modal-button" onclick="closeConfirmModal()">Cancel</button>
+            <button class="modal-button danger" id="confirmModalButton" onclick="runConfirmedAction()">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="bulkMoveModal">
+    <div class="modal-card">
+        <h3 class="modal-title">Move selected threads</h3>
+        <p class="modal-text">Choose a destination memory group.</p>
+        <div class="move-group-list" id="bulkMoveGroupList"></div>
+        <div class="modal-actions">
+            <button class="modal-button" onclick="closeBulkMoveModal()">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<div class="attachment-viewer-backdrop" id="attachmentViewer">
+    <div class="attachment-viewer-card">
+        <div class="attachment-viewer-header">
+            <div class="attachment-viewer-title" id="attachmentViewerTitle">Attachment</div>
+            <button
+                class="attachment-viewer-close"
+                type="button"
+                onclick="closeAttachmentViewer()"
+                aria-label="Close attachment viewer"
+            >×</button>
+        </div>
+        <div class="attachment-viewer-body" id="attachmentViewerBody"></div>
+    </div>
+</div>
+
 <script>
+
+/* -------------------------
+   UI LOCALIZATION
+------------------------- */
+
+const LANGUAGE_KEY = "threadchat_ui_language";
+
+const I18N = {
+    en: {
+        loginContinue:"Log in to continue.", createAccount:"Create an account to start chatting.",
+        username:"Username", password:"Password", login:"Log in", signup:"Sign up",
+        noAccount:"Don't have an account?", haveAccount:"Already have an account?",
+        accountCreated:"Account created. Log in to continue.", accountSuccess:"Account created successfully. You can log in now.",
+        enterCredentials:"Enter both username and password.", authFailed:"Authentication failed.",
+        newThread:"+ New thread", newGroup:"New memory group", selectThreads:"Select threads",
+        exitSelection:"Exit selection", selected:"selected", move:"Move", delete:"Delete", cancel:"Cancel",
+        logout:"Log out", loadingThreads:"Loading threads...", noThread:"No thread selected",
+        chat:"Chat", web:"Web search", research:"Deep research", code:"Code", createImage:"Create image",
+        capabilityTitle:"Choose a ThreadChat capability", attach:"Attach files", send:"Send",
+        rename:"Rename", moveGroup:"Move to group", clearGroup:"Clear group", deleteGroup:"Delete group",
+        newThreadTitle:"New thread", chooseThreadName:"Choose a name for this thread.", create:"Create",
+        renameThread:"Rename thread", enterThreadName:"Enter a new name for this thread.", save:"Save",
+        groupInfo:"Threads in the same group can share cross-thread memory.", groupName:"Group name",
+        renameGroup:"Rename memory group", chooseGroupName:"Choose a new name for this group.",
+        moveThread:"Move thread", chooseGroup:"Choose the memory group for this thread.",
+        deleteThreadQ:"Delete thread?", deleteThreadText:"This will permanently delete this thread and all of its messages.",
+        confirm:"Confirm", moveSelected:"Move selected threads", destinationGroup:"Choose a destination memory group.",
+        attachment:"Attachment", closeViewer:"Close attachment viewer",
+        emptyThread:"This thread is empty. Start a conversation.", createThreadFirst:"Create a thread to start chatting.",
+        you:"You", assistant:"Assistant", current:"current", removeAttachment:"Remove attachment",
+        previewUnavailable:"Preview is not available for this file type.",
+        copy:"Copy", copied:"Copied", copyFailed:"Copy failed",
+        msg:"Message ThreadChat...", webPlaceholder:"Search the web and ask...",
+        researchPlaceholder:"Research a topic deeply...", codePlaceholder:"Ask for analysis, calculation, or code...",
+        imagePlaceholder:"Describe the image you want...",
+        thinking:"Assistant is thinking...", searching:"Searching the web...", researching:"Researching across sources...",
+        running:"Running analysis...", generating:"Generating image...", working:"Working...",
+        uploading:"Uploading", genericError:"Something went wrong. Please try again.",
+        openAIWeb:"OpenAI-hosted web tool", openAIResearch:"OpenAI-hosted research", openAICode:"OpenAI Code Interpreter",
+        imageUnavailable:"Create image · unavailable for Anthropic", imageUnavailableNote:"Image generation unavailable for Anthropic",
+        notConfigured:"not configured",
+        defaultThreadName:"New Thread",
+        deleteThreadNamed:"Delete \"{name}\" and all of its messages? This cannot be undone.",
+        clearGroupQ:"Clear \"{name}\"?",
+        clearGroupMove:"{count} thread{plural} will be moved to General.",
+        clearGroupDetail:"No messages or files will be deleted.",
+        deleteGroupQ:"Delete \"{name}\"?",
+        deleteGroupMove:"{count} thread{plural} will be moved to General.",
+        deleteGroupDetail:"The group will be removed, but conversations and files will stay intact.",
+        deleteSelectedQ:"Delete {count} selected thread{plural}?",
+        deleteSelectedText:"The selected conversations will be permanently deleted.",
+        deleteSelectedDetail:"Their messages and uploaded files will also be deleted. This cannot be undone.",
+        deleteThreads:"Delete threads",
+        couldNotCreateThread:"Could not create thread.",
+        couldNotRenameThread:"Could not rename thread.",
+        couldNotDeleteThread:"Could not delete thread.",
+        couldNotClearGroup:"Could not clear memory group.",
+        couldNotDeleteGroup:"Could not delete memory group.",
+        couldNotMoveThreads:"Could not move selected threads.",
+        couldNotDeleteThreads:"Could not delete selected threads.",
+        couldNotSaveGroup:"Could not save memory group.",
+        invalidModel:"Invalid model selection.",
+        unknownModel:"Unknown model selection.",
+        modelNotConfigured:"{name} is not configured on this server.",
+        couldNotChangeModel:"Could not change model.",
+        notLoggedIn:"Not logged in",
+        chatRequestFailed:"Chat request failed",
+        couldNotUpload:"Could not upload {name}",
+        couldNotLoadAttachment:"Could not load attachment.",
+        couldNotOpenAttachment:"Could not open attachment.",
+        openAttachment:"Open {name}",
+        imageAttachment:"Image attachment",
+        imageCouldNotLoad:"{name} (could not load)",
+        attachmentFallback:"Attachment",
+        fileFallback:"FILE",
+    },
+    zh: {
+        loginContinue:"登录以继续。", createAccount:"创建账户以开始聊天。", username:"用户名", password:"密码",
+        login:"登录", signup:"注册", noAccount:"还没有账户？", haveAccount:"已经有账户？",
+        accountCreated:"账户已创建，请登录以继续。", accountSuccess:"账户创建成功，现在可以登录。",
+        enterCredentials:"请输入用户名和密码。", authFailed:"身份验证失败。",
+        newThread:"+ 新建对话", newGroup:"新建记忆组", selectThreads:"选择对话", exitSelection:"退出选择",
+        selected:"已选择", move:"移动", delete:"删除", cancel:"取消", logout:"退出登录",
+        loadingThreads:"正在加载对话…", noThread:"未选择对话", chat:"聊天", web:"网页搜索",
+        research:"深度研究", code:"代码", createImage:"生成图片", capabilityTitle:"选择 ThreadChat 功能",
+        attach:"添加文件", send:"发送", rename:"重命名", moveGroup:"移动到分组", clearGroup:"清空分组",
+        deleteGroup:"删除分组", newThreadTitle:"新建对话", chooseThreadName:"为此对话选择名称。", create:"创建",
+        renameThread:"重命名对话", enterThreadName:"输入新的对话名称。", save:"保存",
+        groupInfo:"同一分组中的对话可以共享跨对话记忆。", groupName:"分组名称",
+        renameGroup:"重命名记忆组", chooseGroupName:"为此分组选择新名称。", moveThread:"移动对话",
+        chooseGroup:"选择此对话所属的记忆组。", deleteThreadQ:"删除对话？",
+        deleteThreadText:"这将永久删除此对话及其中的所有消息。", confirm:"确认",
+        moveSelected:"移动已选对话", destinationGroup:"选择目标记忆组。", attachment:"附件",
+        closeViewer:"关闭附件查看器", emptyThread:"此对话为空，开始聊天吧。", createThreadFirst:"创建一个对话以开始聊天。",
+        you:"你", assistant:"助手", current:"当前", removeAttachment:"移除附件",
+        previewUnavailable:"此文件类型无法预览。", copy:"复制", copied:"已复制", copyFailed:"复制失败",
+        msg:"向 ThreadChat 发送消息…", webPlaceholder:"搜索网页并提问…", researchPlaceholder:"深入研究一个主题…",
+        codePlaceholder:"询问分析、计算或代码…", imagePlaceholder:"描述你想生成的图片…",
+        thinking:"助手正在思考…", searching:"正在搜索网页…", researching:"正在研究多个来源…",
+        running:"正在运行分析…", generating:"正在生成图片…", working:"处理中…", uploading:"正在上传",
+        genericError:"出现错误，请重试。", openAIWeb:"OpenAI 托管网页工具", openAIResearch:"OpenAI 托管深度研究",
+        openAICode:"OpenAI Code Interpreter", imageUnavailable:"生成图片 · Anthropic 不支持",
+        imageUnavailableNote:"Anthropic 暂不支持图片生成", notConfigured:"未配置",
+        defaultThreadName:"新建对话",
+        deleteThreadNamed:"删除“{name}”及其中的所有消息？此操作无法撤销。",
+        clearGroupQ:"清空“{name}”？",
+        clearGroupMove:"{count} 个对话将被移动到 General。",
+        clearGroupDetail:"不会删除任何消息或文件。",
+        deleteGroupQ:"删除“{name}”？",
+        deleteGroupMove:"{count} 个对话将被移动到 General。",
+        deleteGroupDetail:"该分组将被删除，但对话和文件会保留。",
+        deleteSelectedQ:"删除已选择的 {count} 个对话？",
+        deleteSelectedText:"这些对话将被永久删除。",
+        deleteSelectedDetail:"其中的消息和上传文件也会被删除，且无法撤销。",
+        deleteThreads:"删除对话",
+        couldNotCreateThread:"无法创建对话。",
+        couldNotRenameThread:"无法重命名对话。",
+        couldNotDeleteThread:"无法删除对话。",
+        couldNotClearGroup:"无法清空记忆组。",
+        couldNotDeleteGroup:"无法删除记忆组。",
+        couldNotMoveThreads:"无法移动已选择的对话。",
+        couldNotDeleteThreads:"无法删除已选择的对话。",
+        couldNotSaveGroup:"无法保存记忆组。",
+        invalidModel:"模型选择无效。",
+        unknownModel:"未知模型。",
+        modelNotConfigured:"此服务器尚未配置 {name}。",
+        couldNotChangeModel:"无法切换模型。",
+        notLoggedIn:"尚未登录",
+        chatRequestFailed:"聊天请求失败",
+        couldNotUpload:"无法上传 {name}",
+        couldNotLoadAttachment:"无法加载附件。",
+        couldNotOpenAttachment:"无法打开附件。",
+        openAttachment:"打开 {name}",
+        imageAttachment:"图片附件",
+        imageCouldNotLoad:"{name}（无法加载）",
+        attachmentFallback:"附件",
+        fileFallback:"文件",
+    },
+    es: {
+        loginContinue:"Inicia sesión para continuar.", createAccount:"Crea una cuenta para empezar a chatear.",
+        username:"Usuario", password:"Contraseña", login:"Iniciar sesión", signup:"Registrarse",
+        noAccount:"¿No tienes una cuenta?", haveAccount:"¿Ya tienes una cuenta?", accountCreated:"Cuenta creada. Inicia sesión para continuar.",
+        accountSuccess:"Cuenta creada correctamente. Ya puedes iniciar sesión.", enterCredentials:"Introduce usuario y contraseña.",
+        authFailed:"Error de autenticación.", newThread:"+ Nuevo chat", newGroup:"Nuevo grupo de memoria",
+        selectThreads:"Seleccionar chats", exitSelection:"Salir de selección", selected:"seleccionados", move:"Mover",
+        delete:"Eliminar", cancel:"Cancelar", logout:"Cerrar sesión", loadingThreads:"Cargando chats…", noThread:"Ningún chat seleccionado",
+        chat:"Chat", web:"Búsqueda web", research:"Investigación profunda", code:"Código", createImage:"Crear imagen",
+        capabilityTitle:"Elige una función de ThreadChat", attach:"Adjuntar archivos", send:"Enviar", rename:"Renombrar",
+        moveGroup:"Mover a grupo", clearGroup:"Vaciar grupo", deleteGroup:"Eliminar grupo", newThreadTitle:"Nuevo chat",
+        chooseThreadName:"Elige un nombre para este chat.", create:"Crear", renameThread:"Renombrar chat",
+        enterThreadName:"Introduce un nuevo nombre para este chat.", save:"Guardar",
+        groupInfo:"Los chats del mismo grupo pueden compartir memoria entre chats.", groupName:"Nombre del grupo",
+        renameGroup:"Renombrar grupo de memoria", chooseGroupName:"Elige un nuevo nombre para este grupo.",
+        moveThread:"Mover chat", chooseGroup:"Elige el grupo de memoria para este chat.", deleteThreadQ:"¿Eliminar chat?",
+        deleteThreadText:"Esto eliminará permanentemente este chat y todos sus mensajes.", confirm:"Confirmar",
+        moveSelected:"Mover chats seleccionados", destinationGroup:"Elige un grupo de memoria de destino.",
+        attachment:"Adjunto", closeViewer:"Cerrar visor de adjuntos", emptyThread:"Este chat está vacío. Inicia una conversación.",
+        createThreadFirst:"Crea un chat para empezar.", you:"Tú", assistant:"Asistente", current:"actual",
+        removeAttachment:"Quitar adjunto", previewUnavailable:"No hay vista previa para este tipo de archivo.",
+        copy:"Copiar", copied:"Copiado", copyFailed:"Error al copiar", msg:"Mensaje a ThreadChat…",
+        webPlaceholder:"Busca en la web y pregunta…", researchPlaceholder:"Investiga un tema en profundidad…",
+        codePlaceholder:"Pide análisis, cálculos o código…", imagePlaceholder:"Describe la imagen que quieres…",
+        thinking:"El asistente está pensando…", searching:"Buscando en la web…", researching:"Investigando fuentes…",
+        running:"Ejecutando análisis…", generating:"Generando imagen…", working:"Procesando…", uploading:"Subiendo",
+        genericError:"Algo salió mal. Inténtalo de nuevo.", openAIWeb:"Herramienta web alojada por OpenAI",
+        openAIResearch:"Investigación alojada por OpenAI", openAICode:"OpenAI Code Interpreter",
+        imageUnavailable:"Crear imagen · no disponible para Anthropic", imageUnavailableNote:"Generación de imágenes no disponible para Anthropic",
+        notConfigured:"no configurado",
+        defaultThreadName:"Nuevo chat",
+        deleteThreadNamed:"¿Eliminar \"{name}\" y todos sus mensajes? Esta acción no se puede deshacer.",
+        clearGroupQ:"¿Vaciar \"{name}\"?",
+        clearGroupMove:"{count} chat{plural} se moverá(n) a General.",
+        clearGroupDetail:"No se eliminarán mensajes ni archivos.",
+        deleteGroupQ:"¿Eliminar \"{name}\"?",
+        deleteGroupMove:"{count} chat{plural} se moverá(n) a General.",
+        deleteGroupDetail:"El grupo se eliminará, pero las conversaciones y archivos permanecerán.",
+        deleteSelectedQ:"¿Eliminar {count} chat{plural} seleccionado(s)?",
+        deleteSelectedText:"Las conversaciones seleccionadas se eliminarán permanentemente.",
+        deleteSelectedDetail:"Sus mensajes y archivos subidos también se eliminarán. No se puede deshacer.",
+        deleteThreads:"Eliminar chats",
+        couldNotCreateThread:"No se pudo crear el chat.",
+        couldNotRenameThread:"No se pudo renombrar el chat.",
+        couldNotDeleteThread:"No se pudo eliminar el chat.",
+        couldNotClearGroup:"No se pudo vaciar el grupo de memoria.",
+        couldNotDeleteGroup:"No se pudo eliminar el grupo de memoria.",
+        couldNotMoveThreads:"No se pudieron mover los chats seleccionados.",
+        couldNotDeleteThreads:"No se pudieron eliminar los chats seleccionados.",
+        couldNotSaveGroup:"No se pudo guardar el grupo de memoria.",
+        invalidModel:"Selección de modelo no válida.",
+        unknownModel:"Modelo desconocido.",
+        modelNotConfigured:"{name} no está configurado en este servidor.",
+        couldNotChangeModel:"No se pudo cambiar de modelo.",
+        notLoggedIn:"No has iniciado sesión",
+        chatRequestFailed:"La solicitud de chat falló",
+        couldNotUpload:"No se pudo subir {name}",
+        couldNotLoadAttachment:"No se pudo cargar el adjunto.",
+        couldNotOpenAttachment:"No se pudo abrir el adjunto.",
+        openAttachment:"Abrir {name}",
+        imageAttachment:"Imagen adjunta",
+        imageCouldNotLoad:"{name} (no se pudo cargar)",
+        attachmentFallback:"Adjunto",
+        fileFallback:"ARCHIVO",
+    },
+    fr: {
+        loginContinue:"Connectez-vous pour continuer.", createAccount:"Créez un compte pour commencer à discuter.",
+        username:"Nom d’utilisateur", password:"Mot de passe", login:"Se connecter", signup:"S’inscrire",
+        noAccount:"Vous n’avez pas de compte ?", haveAccount:"Vous avez déjà un compte ?", accountCreated:"Compte créé. Connectez-vous pour continuer.",
+        accountSuccess:"Compte créé avec succès. Vous pouvez maintenant vous connecter.", enterCredentials:"Saisissez le nom d’utilisateur et le mot de passe.",
+        authFailed:"Échec de l’authentification.", newThread:"+ Nouvelle discussion", newGroup:"Nouveau groupe de mémoire",
+        selectThreads:"Sélectionner des discussions", exitSelection:"Quitter la sélection", selected:"sélectionné(s)", move:"Déplacer",
+        delete:"Supprimer", cancel:"Annuler", logout:"Se déconnecter", loadingThreads:"Chargement des discussions…",
+        noThread:"Aucune discussion sélectionnée", chat:"Discussion", web:"Recherche web", research:"Recherche approfondie",
+        code:"Code", createImage:"Créer une image", capabilityTitle:"Choisir une fonction ThreadChat", attach:"Joindre des fichiers",
+        send:"Envoyer", rename:"Renommer", moveGroup:"Déplacer vers un groupe", clearGroup:"Vider le groupe",
+        deleteGroup:"Supprimer le groupe", newThreadTitle:"Nouvelle discussion", chooseThreadName:"Choisissez un nom pour cette discussion.",
+        create:"Créer", renameThread:"Renommer la discussion", enterThreadName:"Saisissez un nouveau nom pour cette discussion.",
+        save:"Enregistrer", groupInfo:"Les discussions du même groupe peuvent partager une mémoire inter-discussions.",
+        groupName:"Nom du groupe", renameGroup:"Renommer le groupe de mémoire", chooseGroupName:"Choisissez un nouveau nom pour ce groupe.",
+        moveThread:"Déplacer la discussion", chooseGroup:"Choisissez le groupe de mémoire de cette discussion.",
+        deleteThreadQ:"Supprimer la discussion ?", deleteThreadText:"Cette action supprimera définitivement cette discussion et tous ses messages.",
+        confirm:"Confirmer", moveSelected:"Déplacer les discussions sélectionnées", destinationGroup:"Choisissez un groupe de mémoire de destination.",
+        attachment:"Pièce jointe", closeViewer:"Fermer l’aperçu", emptyThread:"Cette discussion est vide. Commencez une conversation.",
+        createThreadFirst:"Créez une discussion pour commencer.", you:"Vous", assistant:"Assistant", current:"actuel",
+        removeAttachment:"Retirer la pièce jointe", previewUnavailable:"Aucun aperçu disponible pour ce type de fichier.",
+        copy:"Copier", copied:"Copié", copyFailed:"Échec de la copie", msg:"Message à ThreadChat…",
+        webPlaceholder:"Recherchez sur le web et posez une question…", researchPlaceholder:"Étudiez un sujet en profondeur…",
+        codePlaceholder:"Demandez une analyse, un calcul ou du code…", imagePlaceholder:"Décrivez l’image souhaitée…",
+        thinking:"L’assistant réfléchit…", searching:"Recherche sur le web…", researching:"Recherche dans les sources…",
+        running:"Analyse en cours…", generating:"Génération de l’image…", working:"Traitement…", uploading:"Téléversement",
+        genericError:"Une erreur s’est produite. Réessayez.", openAIWeb:"Outil web hébergé par OpenAI",
+        openAIResearch:"Recherche hébergée par OpenAI", openAICode:"OpenAI Code Interpreter",
+        imageUnavailable:"Créer une image · indisponible avec Anthropic", imageUnavailableNote:"Génération d’images indisponible avec Anthropic",
+        notConfigured:"non configuré",
+        defaultThreadName:"Nouvelle discussion",
+        deleteThreadNamed:"Supprimer « {name} » et tous ses messages ? Cette action est irréversible.",
+        clearGroupQ:"Vider « {name} » ?",
+        clearGroupMove:"{count} discussion{plural} sera/seront déplacée(s) vers General.",
+        clearGroupDetail:"Aucun message ni fichier ne sera supprimé.",
+        deleteGroupQ:"Supprimer « {name} » ?",
+        deleteGroupMove:"{count} discussion{plural} sera/seront déplacée(s) vers General.",
+        deleteGroupDetail:"Le groupe sera supprimé, mais les conversations et fichiers resteront intacts.",
+        deleteSelectedQ:"Supprimer {count} discussion{plural} sélectionnée(s) ?",
+        deleteSelectedText:"Les conversations sélectionnées seront supprimées définitivement.",
+        deleteSelectedDetail:"Leurs messages et fichiers téléversés seront aussi supprimés. Cette action est irréversible.",
+        deleteThreads:"Supprimer les discussions",
+        couldNotCreateThread:"Impossible de créer la discussion.",
+        couldNotRenameThread:"Impossible de renommer la discussion.",
+        couldNotDeleteThread:"Impossible de supprimer la discussion.",
+        couldNotClearGroup:"Impossible de vider le groupe de mémoire.",
+        couldNotDeleteGroup:"Impossible de supprimer le groupe de mémoire.",
+        couldNotMoveThreads:"Impossible de déplacer les discussions sélectionnées.",
+        couldNotDeleteThreads:"Impossible de supprimer les discussions sélectionnées.",
+        couldNotSaveGroup:"Impossible d’enregistrer le groupe de mémoire.",
+        invalidModel:"Sélection de modèle invalide.",
+        unknownModel:"Modèle inconnu.",
+        modelNotConfigured:"{name} n’est pas configuré sur ce serveur.",
+        couldNotChangeModel:"Impossible de changer de modèle.",
+        notLoggedIn:"Non connecté",
+        chatRequestFailed:"Échec de la requête de chat",
+        couldNotUpload:"Impossible de téléverser {name}",
+        couldNotLoadAttachment:"Impossible de charger la pièce jointe.",
+        couldNotOpenAttachment:"Impossible d’ouvrir la pièce jointe.",
+        openAttachment:"Ouvrir {name}",
+        imageAttachment:"Image jointe",
+        imageCouldNotLoad:"{name} (chargement impossible)",
+        attachmentFallback:"Pièce jointe",
+        fileFallback:"FICHIER",
+    },
+    ko: {
+        loginContinue:"계속하려면 로그인하세요.", createAccount:"채팅을 시작하려면 계정을 만드세요.", username:"사용자 이름",
+        password:"비밀번호", login:"로그인", signup:"가입", noAccount:"계정이 없으신가요?", haveAccount:"이미 계정이 있으신가요?",
+        accountCreated:"계정이 생성되었습니다. 로그인하세요.", accountSuccess:"계정이 생성되었습니다. 이제 로그인할 수 있습니다.",
+        enterCredentials:"사용자 이름과 비밀번호를 입력하세요.", authFailed:"인증에 실패했습니다.", newThread:"+ 새 대화",
+        newGroup:"새 메모리 그룹", selectThreads:"대화 선택", exitSelection:"선택 종료", selected:"개 선택됨",
+        move:"이동", delete:"삭제", cancel:"취소", logout:"로그아웃", loadingThreads:"대화 불러오는 중…",
+        noThread:"선택된 대화 없음", chat:"채팅", web:"웹 검색", research:"심층 리서치", code:"코드",
+        createImage:"이미지 생성", capabilityTitle:"ThreadChat 기능 선택", attach:"파일 첨부", send:"보내기",
+        rename:"이름 변경", moveGroup:"그룹으로 이동", clearGroup:"그룹 비우기", deleteGroup:"그룹 삭제",
+        newThreadTitle:"새 대화", chooseThreadName:"이 대화의 이름을 정하세요.", create:"만들기", renameThread:"대화 이름 변경",
+        enterThreadName:"새 대화 이름을 입력하세요.", save:"저장", groupInfo:"같은 그룹의 대화는 대화 간 메모리를 공유할 수 있습니다.",
+        groupName:"그룹 이름", renameGroup:"메모리 그룹 이름 변경", chooseGroupName:"이 그룹의 새 이름을 정하세요.",
+        moveThread:"대화 이동", chooseGroup:"이 대화의 메모리 그룹을 선택하세요.", deleteThreadQ:"대화를 삭제할까요?",
+        deleteThreadText:"이 대화와 모든 메시지가 영구적으로 삭제됩니다.", confirm:"확인", moveSelected:"선택한 대화 이동",
+        destinationGroup:"대상 메모리 그룹을 선택하세요.", attachment:"첨부 파일", closeViewer:"첨부 파일 뷰어 닫기",
+        emptyThread:"이 대화는 비어 있습니다. 대화를 시작하세요.", createThreadFirst:"대화를 만들어 채팅을 시작하세요.",
+        you:"나", assistant:"어시스턴트", current:"현재", removeAttachment:"첨부 파일 제거",
+        previewUnavailable:"이 파일 형식은 미리 볼 수 없습니다.", copy:"복사", copied:"복사됨", copyFailed:"복사 실패",
+        msg:"ThreadChat에 메시지 보내기…", webPlaceholder:"웹을 검색하고 질문하세요…", researchPlaceholder:"주제를 깊이 조사하세요…",
+        codePlaceholder:"분석, 계산 또는 코드를 요청하세요…", imagePlaceholder:"원하는 이미지를 설명하세요…",
+        thinking:"어시스턴트가 생각 중…", searching:"웹 검색 중…", researching:"자료 조사 중…", running:"분석 실행 중…",
+        generating:"이미지 생성 중…", working:"처리 중…", uploading:"업로드 중", genericError:"문제가 발생했습니다. 다시 시도하세요.",
+        openAIWeb:"OpenAI 호스팅 웹 도구", openAIResearch:"OpenAI 호스팅 리서치", openAICode:"OpenAI Code Interpreter",
+        imageUnavailable:"이미지 생성 · Anthropic에서 사용 불가", imageUnavailableNote:"Anthropic에서는 이미지 생성을 사용할 수 없습니다.",
+        notConfigured:"설정되지 않음",
+        defaultThreadName:"새 대화",
+        deleteThreadNamed:"\"{name}\" 대화와 모든 메시지를 삭제할까요? 이 작업은 되돌릴 수 없습니다.",
+        clearGroupQ:"\"{name}\" 그룹을 비울까요?",
+        clearGroupMove:"{count}개 대화가 General로 이동됩니다.",
+        clearGroupDetail:"메시지나 파일은 삭제되지 않습니다.",
+        deleteGroupQ:"\"{name}\" 그룹을 삭제할까요?",
+        deleteGroupMove:"{count}개 대화가 General로 이동됩니다.",
+        deleteGroupDetail:"그룹은 삭제되지만 대화와 파일은 유지됩니다.",
+        deleteSelectedQ:"선택한 대화 {count}개를 삭제할까요?",
+        deleteSelectedText:"선택한 대화가 영구적으로 삭제됩니다.",
+        deleteSelectedDetail:"메시지와 업로드된 파일도 삭제되며 되돌릴 수 없습니다.",
+        deleteThreads:"대화 삭제",
+        couldNotCreateThread:"대화를 만들 수 없습니다.",
+        couldNotRenameThread:"대화 이름을 변경할 수 없습니다.",
+        couldNotDeleteThread:"대화를 삭제할 수 없습니다.",
+        couldNotClearGroup:"메모리 그룹을 비울 수 없습니다.",
+        couldNotDeleteGroup:"메모리 그룹을 삭제할 수 없습니다.",
+        couldNotMoveThreads:"선택한 대화를 이동할 수 없습니다.",
+        couldNotDeleteThreads:"선택한 대화를 삭제할 수 없습니다.",
+        couldNotSaveGroup:"메모리 그룹을 저장할 수 없습니다.",
+        invalidModel:"잘못된 모델 선택입니다.",
+        unknownModel:"알 수 없는 모델입니다.",
+        modelNotConfigured:"{name} 모델이 이 서버에 설정되어 있지 않습니다.",
+        couldNotChangeModel:"모델을 변경할 수 없습니다.",
+        notLoggedIn:"로그인되지 않음",
+        chatRequestFailed:"채팅 요청 실패",
+        couldNotUpload:"{name} 업로드 실패",
+        couldNotLoadAttachment:"첨부 파일을 불러올 수 없습니다.",
+        couldNotOpenAttachment:"첨부 파일을 열 수 없습니다.",
+        openAttachment:"{name} 열기",
+        imageAttachment:"이미지 첨부",
+        imageCouldNotLoad:"{name} (불러오기 실패)",
+        attachmentFallback:"첨부 파일",
+        fileFallback:"파일",
+    },
+    ja: {
+        loginContinue:"続行するにはログインしてください。", createAccount:"チャットを始めるにはアカウントを作成してください。",
+        username:"ユーザー名", password:"パスワード", login:"ログイン", signup:"新規登録", noAccount:"アカウントをお持ちでないですか？",
+        haveAccount:"すでにアカウントをお持ちですか？", accountCreated:"アカウントを作成しました。ログインしてください。",
+        accountSuccess:"アカウントを作成しました。ログインできます。", enterCredentials:"ユーザー名とパスワードを入力してください。",
+        authFailed:"認証に失敗しました。", newThread:"+ 新しいチャット", newGroup:"新しいメモリグループ",
+        selectThreads:"チャットを選択", exitSelection:"選択を終了", selected:"件選択", move:"移動", delete:"削除",
+        cancel:"キャンセル", logout:"ログアウト", loadingThreads:"チャットを読み込み中…", noThread:"チャットが選択されていません",
+        chat:"チャット", web:"ウェブ検索", research:"詳細リサーチ", code:"コード", createImage:"画像を作成",
+        capabilityTitle:"ThreadChat の機能を選択", attach:"ファイルを添付", send:"送信", rename:"名前を変更",
+        moveGroup:"グループへ移動", clearGroup:"グループを空にする", deleteGroup:"グループを削除",
+        newThreadTitle:"新しいチャット", chooseThreadName:"このチャットの名前を決めてください。", create:"作成",
+        renameThread:"チャット名を変更", enterThreadName:"新しいチャット名を入力してください。", save:"保存",
+        groupInfo:"同じグループのチャットはチャット間メモリを共有できます。", groupName:"グループ名",
+        renameGroup:"メモリグループ名を変更", chooseGroupName:"このグループの新しい名前を決めてください。",
+        moveThread:"チャットを移動", chooseGroup:"このチャットのメモリグループを選択してください。",
+        deleteThreadQ:"チャットを削除しますか？", deleteThreadText:"このチャットとすべてのメッセージが完全に削除されます。",
+        confirm:"確認", moveSelected:"選択したチャットを移動", destinationGroup:"移動先のメモリグループを選択してください。",
+        attachment:"添付ファイル", closeViewer:"添付ファイルビューアーを閉じる", emptyThread:"このチャットは空です。会話を始めましょう。",
+        createThreadFirst:"チャットを作成して開始してください。", you:"あなた", assistant:"アシスタント", current:"現在",
+        removeAttachment:"添付ファイルを削除", previewUnavailable:"このファイル形式はプレビューできません。",
+        copy:"コピー", copied:"コピー済み", copyFailed:"コピー失敗", msg:"ThreadChat にメッセージ…",
+        webPlaceholder:"ウェブを検索して質問…", researchPlaceholder:"トピックを詳しく調査…",
+        codePlaceholder:"分析、計算、コードを依頼…", imagePlaceholder:"作成したい画像を説明…",
+        thinking:"アシスタントが考えています…", searching:"ウェブを検索中…", researching:"情報源を調査中…",
+        running:"分析を実行中…", generating:"画像を生成中…", working:"処理中…", uploading:"アップロード中",
+        genericError:"問題が発生しました。もう一度お試しください。", openAIWeb:"OpenAI ホスト型ウェブツール",
+        openAIResearch:"OpenAI ホスト型リサーチ", openAICode:"OpenAI Code Interpreter",
+        imageUnavailable:"画像を作成 · Anthropicでは利用不可", imageUnavailableNote:"Anthropicでは画像生成を利用できません。",
+        notConfigured:"未設定"
+    }
+};
+
+function uiLang() {
+    const saved = localStorage.getItem(LANGUAGE_KEY);
+    if (I18N[saved]) return saved;
+    const browser = (navigator.language || "en").toLowerCase();
+    if (browser.startsWith("zh")) return "zh";
+    if (browser.startsWith("es")) return "es";
+    if (browser.startsWith("fr")) return "fr";
+    if (browser.startsWith("ko")) return "ko";
+    if (browser.startsWith("ja")) return "ja";
+    return "en";
+}
+
+function t(key) {
+    return I18N[uiLang()]?.[key] ?? I18N.en[key] ?? key;
+}
+
+function tf(key, vars = {}) {
+    let value = t(key);
+    Object.entries(vars).forEach(([name, replacement]) => {
+        value = value.replaceAll(`{${name}}`, String(replacement));
+    });
+    return value;
+}
+
+function setText(selector, value) {
+    const el = document.querySelector(selector);
+    if (el) el.textContent = value;
+}
+
+function applyLanguage() {
+    const lang = uiLang();
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
+    const selector = document.getElementById("languageSelect");
+    if (selector) selector.value = lang;
+
+    document.getElementById("usernameInput").placeholder = t("username");
+    document.getElementById("passwordInput").placeholder = t("password");
+    setText("#authSubtitle", authMode === "signup" ? t("createAccount") : t("loginContinue"));
+    setText("#authButton", authMode === "signup" ? t("signup") : t("login"));
+    setText("#authSwitchText", authMode === "signup" ? t("haveAccount") : t("noAccount"));
+    setText("#authSwitchButton", authMode === "signup" ? t("login") : t("signup"));
+    setText(".sidebar-new:not(.secondary)", t("newThread"));
+    const newGroupButton = document.querySelector(".sidebar-new.secondary");
+    if (newGroupButton) newGroupButton.title = t("newGroup");
+    setText("#bulkSelectToggle", bulkSelectMode ? t("exitSelection") : t("selectThreads"));
+    setText("#logoutButton", t("logout"));
+    setText("#sendButton", t("send"));
+    setText("#sidebarThreadMenu button:nth-child(1)", t("rename"));
+    setText("#sidebarThreadMenu button:nth-child(2)", t("moveGroup"));
+    setText("#sidebarThreadMenu button:nth-child(3)", t("delete"));
+    setText("#groupActionsMenu button:nth-child(1)", t("rename"));
+    setText("#groupClearAction", t("clearGroup"));
+    setText("#groupDeleteAction", t("deleteGroup"));
+    setText("#attachmentViewerTitle", t("attachment"));
+    setText("#textModal .modal-actions .modal-button:not(.primary)", t("cancel"));
+    setText("#groupModal .modal-actions .modal-button:not(.primary)", t("cancel"));
+    setText("#moveGroupModal .modal-title", t("moveThread"));
+    setText("#moveGroupModal .modal-text", t("chooseGroup"));
+    setText("#moveGroupModal .modal-actions .modal-button", t("cancel"));
+    setText("#deleteModal .modal-title", t("deleteThreadQ"));
+    setText("#deleteModal .modal-actions .modal-button:not(.danger)", t("cancel"));
+    setText("#deleteModal .modal-actions .modal-button.danger", t("delete"));
+    setText("#confirmModal .modal-actions .modal-button:not(.danger)", t("cancel"));
+    setText("#bulkMoveModal .modal-title", t("moveSelected"));
+    setText("#bulkMoveModal .modal-text", t("destinationGroup"));
+    setText("#bulkMoveModal .modal-actions .modal-button", t("cancel"));
+    setText("#bulkActionBar .bulk-action-button:nth-of-type(1)", t("move"));
+    setText("#bulkActionBar .bulk-action-button:nth-of-type(2)", t("delete"));
+    setText("#bulkActionBar .bulk-action-button:nth-of-type(3)", t("cancel"));
+
+    const attachButton = document.getElementById("attachmentButton");
+    if (attachButton) { attachButton.title = t("attach"); attachButton.setAttribute("aria-label", t("attach")); }
+    const closeButton = document.querySelector(".attachment-viewer-close");
+    if (closeButton) closeButton.setAttribute("aria-label", t("closeViewer"));
+
+    const cap = document.getElementById("capabilitySelect");
+    if (cap) {
+        cap.title = t("capabilityTitle");
+        const opts = cap.options;
+        if (opts[0]) opts[0].textContent = t("chat");
+        if (opts[1]) opts[1].textContent = t("web");
+        if (opts[2]) opts[2].textContent = t("research");
+        if (opts[3]) opts[3].textContent = t("code");
+    }
+
+    updateCapabilityUI();
+    if (typeof updateBulkActionBar === "function") updateBulkActionBar();
+    if (typeof updateCurrentThreadTitle === "function") updateCurrentThreadTitle();
+}
+
+function setLanguage(lang) {
+    if (!I18N[lang]) return;
+    localStorage.setItem(LANGUAGE_KEY, lang);
+    applyLanguage();
+
+    if (typeof renderThreadTabs === "function" && memoryGroups?.length) {
+        renderThreadTabs();
+    }
+    if (currentThreadId !== null && typeof loadMessages === "function") {
+        loadMessages();
+    }
+
+    if (document.getElementById("textModal")?.classList.contains("open") && textModalMode) {
+        openTextModal(textModalMode);
+    }
+    if (document.getElementById("groupModal")?.classList.contains("open") && groupModalMode) {
+        openGroupModal(groupModalMode, selectedGroupId);
+    }
+}
+
 
 let authMode = "login";
 const SESSION_KEY = "threadchat_session_id";
@@ -612,7 +1506,7 @@ async function apiFetch(url, options = {}) {
     if (res.status === 401) {
         clearSession();
         showAuth();
-        throw new Error("Not logged in");
+        throw new Error(t("notLoggedIn"));
     }
     return res;
 }
@@ -640,11 +1534,11 @@ function toggleAuthMode() {
     authMode = authMode === "login" ? "signup" : "login";
     const signup = authMode === "signup";
     document.getElementById("authSubtitle").textContent =
-        signup ? "Create an account to start chatting." : "Log in to continue.";
-    document.getElementById("authButton").textContent = signup ? "Sign up" : "Log in";
+        signup ? t("createAccount") : t("loginContinue");
+    document.getElementById("authButton").textContent = signup ? t("signup") : t("login");
     document.getElementById("authSwitchText").textContent =
-        signup ? "Already have an account?" : "Don't have an account?";
-    document.getElementById("authSwitchButton").textContent = signup ? "Log in" : "Sign up";
+        signup ? t("haveAccount") : t("noAccount");
+    document.getElementById("authSwitchButton").textContent = signup ? t("login") : t("signup");
     document.getElementById("authError").textContent = "";
 }
 
@@ -653,7 +1547,7 @@ async function submitAuth() {
     const password = document.getElementById("passwordInput").value;
     const errorBox = document.getElementById("authError");
     if (!username || !password) {
-        errorBox.textContent = "Enter both username and password.";
+        errorBox.textContent = t("enterCredentials");
         return;
     }
 
@@ -665,18 +1559,18 @@ async function submitAuth() {
     const data = await res.json().catch(() => ({}));
 
     if (!res.ok) {
-        errorBox.textContent = data.detail || "Authentication failed.";
+        errorBox.textContent = data.detail || t("authFailed");
         return;
     }
 
     if (authMode === "signup") {
         authMode = "login";
-        document.getElementById("authSubtitle").textContent = "Account created. Log in to continue.";
-        document.getElementById("authButton").textContent = "Log in";
+        document.getElementById("authSubtitle").textContent = t("accountCreated");
+        document.getElementById("authButton").textContent = t("login");
         document.getElementById("authSwitchText").textContent = "Don't have an account?";
-        document.getElementById("authSwitchButton").textContent = "Sign up";
+        document.getElementById("authSwitchButton").textContent = t("signup");
         document.getElementById("passwordInput").value = "";
-        errorBox.textContent = "Account created successfully. You can log in now.";
+        errorBox.textContent = t("accountSuccess");
         return;
     }
 
@@ -696,6 +1590,7 @@ async function logout() {
 
 let threads = [];
 let memoryGroups = [];
+let availableModels = [];
 let currentThreadId = null;
 
 
@@ -706,12 +1601,14 @@ let currentThreadId = null;
 
 async function loadThreads(preferredThreadId = null) {
 
-    const [threadRes, groupRes] = await Promise.all([
+    const [threadRes, groupRes, modelRes] = await Promise.all([
         apiFetch("/threads"),
-        apiFetch("/memory-groups")
+        apiFetch("/memory-groups"),
+        apiFetch("/models")
     ]);
     threads = await threadRes.json();
     memoryGroups = await groupRes.json();
+    availableModels = await modelRes.json();
 
     if (threads.length === 0) {
         currentThreadId = null;
@@ -785,7 +1682,7 @@ function updateCurrentThreadTitle() {
         threads.find(t => t.id === currentThreadId);
 
     if (!thread) {
-        titleElement.textContent = "No thread selected";
+        titleElement.textContent = t("noThread");
         return;
     }
 
@@ -827,7 +1724,7 @@ async function createThread() {
     });
 
     if (!res.ok) {
-        alert("Could not create thread.");
+        alert(t("couldNotCreateThread"));
         return;
     }
 
@@ -874,7 +1771,7 @@ async function renameCurrentThread() {
     );
 
     if (!res.ok) {
-        alert("Could not rename thread.");
+        alert(t("couldNotRenameThread"));
         return;
     }
 
@@ -905,7 +1802,7 @@ async function deleteCurrentThread() {
     );
 
     if (!res.ok) {
-        alert("Could not delete thread.");
+        alert(t("couldNotDeleteThread"));
         return;
     }
 
@@ -915,9 +1812,115 @@ async function deleteCurrentThread() {
 }
 
 
+
+/* -------------------------
+   ATTACHMENT UI
+------------------------- */
+
+let pendingAttachments = [];
+
+function formatFileSize(bytes) {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function renderPendingAttachments() {
+    const container = document.getElementById("composerAttachments");
+    if (!container) return;
+
+    container.innerHTML = "";
+    container.classList.toggle("visible", pendingAttachments.length > 0);
+
+    pendingAttachments.forEach((file, index) => {
+        const chip = document.createElement("div");
+        chip.className = "attachment-chip";
+
+        if (file.type.startsWith("image/")) {
+            const img = document.createElement("img");
+            img.className = "attachment-thumb";
+            img.src = URL.createObjectURL(file);
+            img.alt = file.name;
+            img.onload = () => URL.revokeObjectURL(img.src);
+            chip.appendChild(img);
+        } else {
+            const icon = document.createElement("div");
+            icon.className = "attachment-file-icon";
+            const ext = file.name.includes(".")
+                ? file.name.split(".").pop().slice(0, 4).toUpperCase()
+                : "FILE";
+            icon.textContent = ext;
+            chip.appendChild(icon);
+        }
+
+        const meta = document.createElement("div");
+        meta.className = "attachment-meta";
+
+        const name = document.createElement("div");
+        name.className = "attachment-name";
+        name.textContent = file.name;
+
+        const size = document.createElement("div");
+        size.className = "attachment-size";
+        size.textContent = formatFileSize(file.size);
+
+        meta.appendChild(name);
+        meta.appendChild(size);
+        chip.appendChild(meta);
+
+        const remove = document.createElement("button");
+        remove.className = "attachment-remove";
+        remove.type = "button";
+        remove.textContent = "×";
+        remove.title = t("removeAttachment");
+        remove.addEventListener("click", () => {
+            pendingAttachments.splice(index, 1);
+            renderPendingAttachments();
+        });
+
+        chip.appendChild(remove);
+        container.appendChild(chip);
+    });
+}
+
+function setupAttachmentUI() {
+    const button = document.getElementById("attachmentButton");
+    const input = document.getElementById("attachmentInput");
+
+    if (!button || !input) return;
+
+    button.addEventListener("click", () => {
+        input.click();
+    });
+
+    input.addEventListener("change", () => {
+        const newFiles = Array.from(input.files || []);
+        pendingAttachments.push(...newFiles);
+        input.value = "";
+        renderPendingAttachments();
+    });
+}
+
+document.addEventListener("DOMContentLoaded", setupAttachmentUI);
+
+
 /* -------------------------
    CODE BLOCK ENHANCEMENTS
 ------------------------- */
+
+
+function renderMath(container) {
+    if (!container || typeof renderMathInElement !== "function") return;
+    renderMathInElement(container, {
+        delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "\\[", right: "\\]", display: true},
+            {left: "\\(", right: "\\)", display: false}
+        ],
+        throwOnError: false,
+        ignoredTags: ["script","noscript","style","textarea","pre","code"]
+    });
+}
 
 function enhanceCodeBlocks(container) {
     if (!container) return;
@@ -946,20 +1949,20 @@ function enhanceCodeBlocks(container) {
         const copyButton = document.createElement("button");
         copyButton.className = "copy-code-button";
         copyButton.type = "button";
-        copyButton.textContent = "Copy";
+        copyButton.textContent = t("copy");
 
         copyButton.addEventListener("click", async () => {
             try {
                 await navigator.clipboard.writeText(code.textContent);
-                copyButton.textContent = "Copied";
+                copyButton.textContent = t("copied");
                 setTimeout(() => {
-                    copyButton.textContent = "Copy";
+                    copyButton.textContent = t("copy");
                 }, 1400);
             } catch (error) {
                 console.error("Could not copy code:", error);
-                copyButton.textContent = "Copy failed";
+                copyButton.textContent = t("copyFailed");
                 setTimeout(() => {
-                    copyButton.textContent = "Copy";
+                    copyButton.textContent = t("copy");
                 }, 1400);
             }
         });
@@ -971,49 +1974,207 @@ function enhanceCodeBlocks(container) {
 }
 
 
+
+function renderMessageAttachments(attachments) {
+    const container = document.createElement("div");
+    container.className = "message-attachments";
+
+    (attachments || []).forEach(attachment => {
+        const link = document.createElement("a");
+        link.className = "message-attachment-link";
+        link.href = "#";
+        link.title = tf("openAttachment", {name: attachment.original_name || t("attachmentFallback")});
+
+        if ((attachment.content_type || "").startsWith("image/")) {
+            const img = document.createElement("img");
+            img.className = "message-attachment-image";
+            img.alt = attachment.original_name || t("imageAttachment");
+            img.loading = "lazy";
+            link.appendChild(img);
+
+            loadAttachmentBlob(attachment.id)
+                .then(({url}) => {
+                    img.src = url;
+                    link.dataset.blobUrl = url;
+                })
+                .catch(error => {
+                    console.error("Could not load image attachment:", error);
+                    img.alt = tf("imageCouldNotLoad", {name: attachment.original_name || t("imageAttachment")});
+                });
+        } else {
+            const card = document.createElement("div");
+            card.className = "message-file-card";
+
+            const icon = document.createElement("div");
+            icon.className = "message-file-icon";
+
+            const ext = (attachment.original_name || "").includes(".")
+                ? attachment.original_name.split(".").pop().slice(0, 4).toUpperCase()
+                : "FILE";
+            icon.textContent = ext || t("fileFallback");
+
+            const info = document.createElement("div");
+            info.className = "message-file-info";
+
+            const name = document.createElement("div");
+            name.className = "message-file-name";
+            name.textContent = attachment.original_name || t("attachmentFallback");
+
+            const size = document.createElement("div");
+            size.className = "message-file-size";
+            size.textContent = formatFileSize(attachment.size_bytes || 0);
+
+            info.appendChild(name);
+            info.appendChild(size);
+            card.appendChild(icon);
+            card.appendChild(info);
+            link.appendChild(card);
+        }
+
+        link.addEventListener("click", async event => {
+            event.preventDefault();
+
+            try {
+                let url = link.dataset.blobUrl;
+
+                if (!url) {
+                    const loaded = await loadAttachmentBlob(attachment.id);
+                    url = loaded.url;
+                    link.dataset.blobUrl = url;
+                }
+
+                openAttachmentViewer(attachment, url);
+            } catch (error) {
+                console.error("Could not open attachment:", error);
+                alert(error.message || t("couldNotOpenAttachment"));
+            }
+        });
+
+        container.appendChild(link);
+    });
+
+    return container;
+}
+
+async function loadAttachmentBlob(attachmentId) {
+    const res = await apiFetch(`/attachments/${attachmentId}/content`);
+
+    if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.detail || t("couldNotLoadAttachment"));
+    }
+
+    const blob = await res.blob();
+
+    return {
+        blob,
+        url: URL.createObjectURL(blob)
+    };
+}
+
+function openAttachmentViewer(attachment, url) {
+    const viewer = document.getElementById("attachmentViewer");
+    const body = document.getElementById("attachmentViewerBody");
+    const title = document.getElementById("attachmentViewerTitle");
+
+    title.textContent = attachment.original_name || t("attachmentFallback");
+    body.innerHTML = "";
+
+    const contentType = attachment.content_type || "";
+
+    if (contentType.startsWith("image/")) {
+        const img = document.createElement("img");
+        img.className = "attachment-viewer-image";
+        img.src = url;
+        img.alt = attachment.original_name || t("imageAttachment");
+        body.appendChild(img);
+    } else if (contentType === "application/pdf") {
+        const iframe = document.createElement("iframe");
+        iframe.className = "attachment-viewer-pdf";
+        iframe.src = url;
+        iframe.title = attachment.original_name || t("attachmentFallback");
+        body.appendChild(iframe);
+    } else {
+        const msg = document.createElement("div");
+        msg.style.color = "white";
+        msg.style.padding = "24px";
+        msg.textContent = t("previewUnavailable");
+        body.appendChild(msg);
+    }
+
+    viewer.classList.add("open");
+}
+
+function closeAttachmentViewer() {
+    const viewer = document.getElementById("attachmentViewer");
+    document.getElementById("attachmentViewerBody").innerHTML = "";
+    viewer.classList.remove("open");
+}
+
+document.getElementById("attachmentViewer").addEventListener("click", function(event) {
+    if (event.target === this) {
+        closeAttachmentViewer();
+    }
+});
+
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") {
+        const viewer = document.getElementById("attachmentViewer");
+        if (viewer.classList.contains("open")) {
+            closeAttachmentViewer();
+        }
+    }
+});
+
 /* -------------------------
    MESSAGES
 ------------------------- */
 
 
 async function loadMessages() {
-
     if (currentThreadId === null) {
         renderEmptyMessages();
         return;
     }
 
-    const res = await apiFetch(
-        `/messages?thread_id=${currentThreadId}`
-    );
+    const [messageRes, attachmentRes] = await Promise.all([
+        apiFetch(`/messages?thread_id=${currentThreadId}`),
+        apiFetch(`/attachments?thread_id=${currentThreadId}`)
+    ]);
 
-    const data = await res.json();
+    const data = await messageRes.json();
+    const attachmentData = attachmentRes.ok
+        ? await attachmentRes.json()
+        : [];
 
-    const box =
-        document.getElementById("messages");
+    const attachmentsByMessage = new Map();
 
+    attachmentData.forEach(attachment => {
+        if (attachment.message_id == null) return;
+
+        if (!attachmentsByMessage.has(attachment.message_id)) {
+            attachmentsByMessage.set(attachment.message_id, []);
+        }
+
+        attachmentsByMessage
+            .get(attachment.message_id)
+            .push(attachment);
+    });
+
+    const box = document.getElementById("messages");
     box.innerHTML = "";
 
     if (data.length === 0) {
-
-        const empty =
-            document.createElement("div");
-
+        const empty = document.createElement("div");
         empty.className = "empty-state";
-
         empty.textContent =
-            "This thread is empty. Start a conversation.";
-
+            t("emptyThread");
         box.appendChild(empty);
-
         return;
     }
 
-
     data.forEach(message => {
-
-        const wrapper =
-            document.createElement("div");
+        const wrapper = document.createElement("div");
 
         wrapper.className =
             "message " +
@@ -1023,49 +2184,42 @@ async function loadMessages() {
                     : "assistant-message"
             );
 
-
-        const header =
-            document.createElement("div");
-
-        header.className =
-            "message-header";
-
-        if (message.role === "user") {
-            header.textContent = "You";
-        }
-        else {
-            header.textContent = "Assistant";
-        }
-
-
-        const content =
-            document.createElement("div");
-
-        content.className =
-            "message-content";
-
-
-        if (message.role === "assistant") {
-            content.innerHTML =
-                marked.parse(message.content);
-
-            enhanceCodeBlocks(content);
-        }
-        else {
-            content.textContent =
-                message.content;
-        }
-
+        const header = document.createElement("div");
+        header.className = "message-header";
+        header.textContent =
+            message.role === "user"
+                ? t("you")
+                : t("assistant");
 
         wrapper.appendChild(header);
-        wrapper.appendChild(content);
+
+        const messageAttachments =
+            attachmentsByMessage.get(message.id) || [];
+
+        if (messageAttachments.length > 0) {
+            wrapper.appendChild(
+                renderMessageAttachments(messageAttachments)
+            );
+        }
+
+        const content = document.createElement("div");
+        content.className = "message-content";
+
+        if (message.role === "assistant") {
+            content.innerHTML = marked.parse(message.content);
+            enhanceCodeBlocks(content);
+            renderMath(content);
+            wrapper.appendChild(content);
+        }
+        else if (message.content !== "[Attachment]") {
+            content.textContent = message.content;
+            wrapper.appendChild(content);
+        }
 
         box.appendChild(wrapper);
     });
 
-
-    box.scrollTop =
-        box.scrollHeight;
+    box.scrollTop = box.scrollHeight;
 }
 
 
@@ -1082,7 +2236,7 @@ function renderEmptyMessages() {
     empty.className = "empty-state";
 
     empty.textContent =
-        "Create a thread to start chatting.";
+        t("createThreadFirst");
 
     box.appendChild(empty);
 }
@@ -1094,6 +2248,13 @@ function renderEmptyMessages() {
 
 
 async function sendMessage() {
+
+    if (pendingAttachments.length > 0) {
+        alert("Attachment preview is working, but file sending is not connected to the backend yet.");
+        return;
+    }
+
+
 
     if (currentThreadId === null) {
         alert("Create a thread first.");
@@ -1205,6 +2366,122 @@ document.getElementById("passwordInput").addEventListener("keydown", function(ev
 
 
 
+function renderModelSelector() {
+    const select = document.getElementById("modelSelect");
+    if (!select) return;
+
+    select.innerHTML = "";
+
+    availableModels.forEach(model => {
+        const option = document.createElement("option");
+        option.value = `${model.provider}:${model.id}`;
+
+        const providerLabel =
+            model.provider === "anthropic"
+                ? "Anthropic"
+                : model.provider === "openai"
+                    ? "OpenAI"
+                    : model.provider === "google"
+                        ? "Google"
+                        : model.provider;
+
+        option.textContent =
+            `${model.label} · ${providerLabel}` +
+            (model.available === false ? ` (${t("notConfigured")})` : "");
+
+        option.disabled = model.available === false;
+        select.appendChild(option);
+    });
+
+    const thread = threads.find(t => t.id === currentThreadId);
+
+    if (!thread) {
+        select.disabled = true;
+        return;
+    }
+
+    if (thread.model) {
+        const provider = thread.provider || "openai";
+        select.value = `${provider}:${thread.model}`;
+    }
+
+    select.disabled =
+        availableModels.filter(model => model.available !== false).length === 0;
+
+    updateCapabilityUI();
+}
+
+async function changeCurrentThreadModel(selectionValue) {
+    if (currentThreadId === null) return;
+
+    const select = document.getElementById("modelSelect");
+    const separatorIndex = selectionValue.indexOf(":");
+
+    if (separatorIndex === -1) {
+        alert(t("invalidModel"));
+        renderModelSelector();
+        return;
+    }
+
+    const provider = selectionValue.slice(0, separatorIndex);
+    const modelId = selectionValue.slice(separatorIndex + 1);
+
+    const selectedModel = availableModels.find(
+        model =>
+            model.id === modelId &&
+            model.provider === provider
+    );
+
+    if (!selectedModel) {
+        alert(t("unknownModel"));
+        renderModelSelector();
+        return;
+    }
+
+    if (selectedModel.available === false) {
+        alert(tf("modelNotConfigured", {name: selectedModel.label}));
+        renderModelSelector();
+        return;
+    }
+
+    select.disabled = true;
+
+    try {
+        const res = await apiFetch(
+            `/threads/${currentThreadId}/model`,
+            {
+                method: "PATCH",
+                headers: {"Content-Type":"application/json"},
+                body: JSON.stringify({
+                    provider,
+                    model: modelId
+                })
+            }
+        );
+
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+            throw new Error(data.detail || t("couldNotChangeModel"));
+        }
+
+        const thread = threads.find(t => t.id === currentThreadId);
+        if (thread) {
+            thread.provider = data.provider;
+            thread.model = data.model;
+        }
+
+        renderModelSelector();
+        updateCapabilityUI();
+    } catch (error) {
+        console.error(error);
+        alert(error.message || t("couldNotChangeModel"));
+    } finally {
+        select.disabled = false;
+    }
+}
+
+
 /* -------------------------
    POLISHED THREAD UI OVERRIDES
 ------------------------- */
@@ -1219,47 +2496,108 @@ function renderThreadTabs() {
         const groupBox = document.createElement("div");
         groupBox.className = "memory-group";
 
+        groupBox.addEventListener("dragover", event => {
+            if (bulkSelectMode) return;
+            event.preventDefault();
+            groupBox.classList.add("drag-over");
+        });
+
+        groupBox.addEventListener("dragleave", event => {
+            if (!groupBox.contains(event.relatedTarget)) {
+                groupBox.classList.remove("drag-over");
+            }
+        });
+
+        groupBox.addEventListener("drop", async event => {
+            if (bulkSelectMode) return;
+            event.preventDefault();
+            groupBox.classList.remove("drag-over");
+
+            const threadId = Number(
+                event.dataTransfer.getData("text/threadchat-thread-id")
+            );
+
+            const thread = threads.find(t => t.id === threadId);
+            if (!thread || thread.memory_group_id === group.id) return;
+
+            await moveThreadToGroup(threadId, group.id);
+        });
+
         const header = document.createElement("div");
         header.className = "memory-group-header";
 
         const title = document.createElement("span");
         title.className = "memory-group-title";
         title.textContent = group.name;
-        title.title = group.name;
 
         const groupActions = document.createElement("button");
         groupActions.className = "memory-group-actions";
         groupActions.textContent = "⋯";
-        groupActions.title = "Rename group";
-        groupActions.onclick = (event) => {
+        groupActions.onclick = event => {
             event.stopPropagation();
-            openGroupModal("rename", group.id);
+            openGroupActionsMenu(event, group.id);
         };
 
         header.appendChild(title);
         header.appendChild(groupActions);
         groupBox.appendChild(header);
 
-        threads.filter(thread => thread.memory_group_id === group.id).forEach(thread => {
+        threads.filter(t => t.memory_group_id === group.id).forEach(thread => {
             const row = document.createElement("div");
             row.className = "thread-row";
+
             if (thread.id === currentThreadId) row.classList.add("active");
+
+            if (bulkSelectMode) {
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.className = "thread-select-checkbox";
+                checkbox.checked = selectedThreadIds.has(thread.id);
+
+                checkbox.addEventListener("click", e => e.stopPropagation());
+                checkbox.addEventListener("change", () => {
+                    if (checkbox.checked) selectedThreadIds.add(thread.id);
+                    else selectedThreadIds.delete(thread.id);
+                    updateBulkActionBar();
+                });
+
+                row.appendChild(checkbox);
+                row.addEventListener("click", event => {
+                    if (event.target === checkbox) return;
+                    checkbox.checked = !checkbox.checked;
+                    checkbox.dispatchEvent(new Event("change"));
+                });
+            } else {
+                row.draggable = true;
+                row.addEventListener("dragstart", event => {
+                    row.classList.add("dragging");
+                    event.dataTransfer.setData(
+                        "text/threadchat-thread-id",
+                        String(thread.id)
+                    );
+                });
+                row.addEventListener("dragend", () => {
+                    row.classList.remove("dragging");
+                    document.querySelectorAll(".memory-group.drag-over")
+                        .forEach(el => el.classList.remove("drag-over"));
+                });
+            }
 
             const button = document.createElement("button");
             button.className = "thread-item";
-            if (thread.id === currentThreadId) button.classList.add("active");
             button.textContent = thread.title;
-            button.title = thread.title;
-            button.onclick = () => selectThread(thread.id);
-
-            const actions = document.createElement("button");
-            actions.className = "thread-actions-button";
-            actions.textContent = "⋯";
-            actions.title = "Thread options";
-            actions.onclick = (event) => openSidebarThreadMenu(event, thread.id, row);
+            if (!bulkSelectMode) button.onclick = () => selectThread(thread.id);
 
             row.appendChild(button);
-            row.appendChild(actions);
+
+            if (!bulkSelectMode) {
+                const actions = document.createElement("button");
+                actions.className = "thread-actions-button";
+                actions.textContent = "⋯";
+                actions.onclick = e => openSidebarThreadMenu(e, thread.id, row);
+                row.appendChild(actions);
+            }
+
             groupBox.appendChild(row);
         });
 
@@ -1267,12 +2605,14 @@ function renderThreadTabs() {
     });
 
     updateCurrentThreadTitle();
+    updateBulkActionBar();
 }
 
 function updateCurrentThreadTitle() {
     const titleElement = document.getElementById("currentThreadTitle");
     const thread = threads.find(t => t.id === currentThreadId);
-    titleElement.textContent = thread ? thread.title : "No thread selected";
+    titleElement.textContent = thread ? thread.title : t("noThread");
+    renderModelSelector();
 }
 
 function openSidebarThreadMenu(event, threadId, row) {
@@ -1314,18 +2654,18 @@ function openTextModal(mode) {
     const confirmButton = document.getElementById("textModalConfirmButton");
 
     if (mode === "create") {
-        title.textContent = "New thread";
-        text.textContent = "Choose a name for this thread.";
-        input.value = "New Thread";
-        confirmButton.textContent = "Create";
+        title.textContent = t("newThreadTitle");
+        text.textContent = t("chooseThreadName");
+        input.value = t("defaultThreadName");
+        confirmButton.textContent = t("create");
     } else {
         const thread = threads.find(t => t.id === selectedThreadActionId);
         if (!thread) return;
 
-        title.textContent = "Rename thread";
-        text.textContent = "Enter a new name for this thread.";
+        title.textContent = t("renameThread");
+        text.textContent = t("enterThreadName");
         input.value = thread.title;
-        confirmButton.textContent = "Save";
+        confirmButton.textContent = t("save");
     }
 
     document.getElementById("textModal").classList.add("open");
@@ -1352,7 +2692,7 @@ async function submitTextModal() {
         });
 
         if (!res.ok) {
-            alert("Could not create thread.");
+            alert(t("couldNotCreateThread"));
             return;
         }
 
@@ -1371,7 +2711,7 @@ async function submitTextModal() {
         });
 
         if (!res.ok) {
-            alert("Could not rename thread.");
+            alert(t("couldNotRenameThread"));
             return;
         }
 
@@ -1399,7 +2739,7 @@ function deleteSelectedThread() {
     if (!thread) return;
 
     document.getElementById("deleteModalText").textContent =
-        `Delete "${thread.title}" and all of its messages? This cannot be undone.`;
+        tf("deleteThreadNamed", {name: thread.title});
 
     document.getElementById("deleteModal").classList.add("open");
 }
@@ -1415,7 +2755,7 @@ async function confirmDeleteCurrentThread() {
     const res = await apiFetch(`/threads/${deletingId}`, {method:"DELETE"});
 
     if (!res.ok) {
-        alert("Could not delete thread.");
+        alert(t("couldNotDeleteThread"));
         return;
     }
 
@@ -1447,6 +2787,205 @@ document.getElementById("deleteModal").addEventListener("click", function(event)
 });
 
 
+
+let selectedGroupActionId = null;
+let bulkSelectMode = false;
+let selectedThreadIds = new Set();
+let confirmAction = null;
+
+function isGeneralGroup(group) {
+    return (group?.name || "").trim().toLowerCase() === "general";
+}
+
+function openGroupActionsMenu(event, groupId) {
+    selectedGroupActionId = groupId;
+    const group = memoryGroups.find(g => g.id === groupId);
+    if (!group) return;
+
+    const menu = document.getElementById("groupActionsMenu");
+    const rect = event.currentTarget.getBoundingClientRect();
+
+    document.getElementById("groupClearAction").disabled = isGeneralGroup(group);
+    document.getElementById("groupDeleteAction").disabled = isGeneralGroup(group);
+
+    menu.style.left = `${Math.min(rect.right + 6, window.innerWidth - 180)}px`;
+    menu.style.top = `${Math.min(rect.top, window.innerHeight - 130)}px`;
+    menu.classList.add("open");
+}
+
+function closeGroupActionsMenu() {
+    document.getElementById("groupActionsMenu")?.classList.remove("open");
+}
+
+function renameSelectedGroup() {
+    if (selectedGroupActionId === null) return;
+    const id = selectedGroupActionId;
+    closeGroupActionsMenu();
+    openGroupModal("rename", id);
+}
+
+function openConfirmModal(title, text, detail, buttonText, action) {
+    confirmAction = action;
+    document.getElementById("confirmModalTitle").textContent = title;
+    document.getElementById("confirmModalText").textContent = text;
+    document.getElementById("confirmModalDetail").textContent = detail;
+    document.getElementById("confirmModalButton").textContent = buttonText;
+    document.getElementById("confirmModal").classList.add("open");
+}
+
+function closeConfirmModal() {
+    document.getElementById("confirmModal").classList.remove("open");
+    confirmAction = null;
+}
+
+async function runConfirmedAction() {
+    if (!confirmAction) return;
+    const action = confirmAction;
+    closeConfirmModal();
+    await action();
+}
+
+function openClearGroupConfirm() {
+    const group = memoryGroups.find(g => g.id === selectedGroupActionId);
+    if (!group || isGeneralGroup(group)) return;
+
+    const count = threads.filter(t => t.memory_group_id === group.id).length;
+    const id = group.id;
+    closeGroupActionsMenu();
+
+    openConfirmModal(
+        tf("clearGroupQ", {name: group.name}),
+        tf("clearGroupMove", {count, plural: count === 1 ? "" : "s"}),
+        t("clearGroupDetail"),
+        t("clearGroup"),
+        async () => {
+            const res = await apiFetch(`/memory-groups/${id}/clear`, {method:"POST"});
+            if (!res.ok) return alert(t("couldNotClearGroup"));
+            await loadThreads(currentThreadId);
+        }
+    );
+}
+
+function openDeleteGroupConfirm() {
+    const group = memoryGroups.find(g => g.id === selectedGroupActionId);
+    if (!group || isGeneralGroup(group)) return;
+
+    const count = threads.filter(t => t.memory_group_id === group.id).length;
+    const id = group.id;
+    closeGroupActionsMenu();
+
+    openConfirmModal(
+        tf("deleteGroupQ", {name: group.name}),
+        tf("deleteGroupMove", {count, plural: count === 1 ? "" : "s"}),
+        t("deleteGroupDetail"),
+        t("deleteGroup"),
+        async () => {
+            const res = await apiFetch(`/memory-groups/${id}`, {method:"DELETE"});
+            if (!res.ok) return alert(t("couldNotDeleteGroup"));
+            await loadThreads(currentThreadId);
+        }
+    );
+}
+
+function toggleBulkSelectMode() {
+    bulkSelectMode = !bulkSelectMode;
+    if (!bulkSelectMode) selectedThreadIds.clear();
+    renderThreadTabs();
+}
+
+function exitBulkSelectMode() {
+    bulkSelectMode = false;
+    selectedThreadIds.clear();
+    renderThreadTabs();
+}
+
+function updateBulkActionBar() {
+    const bar = document.getElementById("bulkActionBar");
+    const count = document.getElementById("bulkCount");
+    const toggle = document.getElementById("bulkSelectToggle");
+    if (!bar) return;
+
+    bar.classList.toggle("open", bulkSelectMode);
+    count.textContent = `${selectedThreadIds.size} ${t("selected")}`;
+    toggle.textContent = bulkSelectMode ? t("exitSelection") : t("selectThreads");
+}
+
+function openBulkMoveModal() {
+    if (selectedThreadIds.size === 0) return;
+    const list = document.getElementById("bulkMoveGroupList");
+    list.innerHTML = "";
+
+    memoryGroups.forEach(group => {
+        const button = document.createElement("button");
+        button.className = "move-group-option";
+        button.textContent = group.name;
+        button.onclick = () => bulkMoveSelectedThreads(group.id);
+        list.appendChild(button);
+    });
+
+    document.getElementById("bulkMoveModal").classList.add("open");
+}
+
+function closeBulkMoveModal() {
+    document.getElementById("bulkMoveModal").classList.remove("open");
+}
+
+async function bulkMoveSelectedThreads(groupId) {
+    const ids = Array.from(selectedThreadIds);
+    const res = await apiFetch("/threads/bulk-move", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({thread_ids:ids, memory_group_id:groupId})
+    });
+    if (!res.ok) return alert(t("couldNotMoveThreads"));
+
+    closeBulkMoveModal();
+    bulkSelectMode = false;
+    selectedThreadIds.clear();
+    await loadThreads(currentThreadId);
+}
+
+function openBulkDeleteConfirm() {
+    const ids = Array.from(selectedThreadIds);
+    if (!ids.length) return;
+
+    openConfirmModal(
+        tf("deleteSelectedQ", {count: ids.length, plural: ids.length === 1 ? "" : "s"}),
+        t("deleteSelectedText"),
+        t("deleteSelectedDetail"),
+        t("deleteThreads"),
+        async () => {
+            const res = await apiFetch("/threads/bulk-delete", {
+                method:"POST",
+                headers:{"Content-Type":"application/json"},
+                body:JSON.stringify({thread_ids:ids})
+            });
+            if (!res.ok) return alert(t("couldNotDeleteThreads"));
+
+            if (ids.includes(currentThreadId)) currentThreadId = null;
+            bulkSelectMode = false;
+            selectedThreadIds.clear();
+            await loadThreads();
+        }
+    );
+}
+
+async function moveThreadToGroup(threadId, groupId) {
+    const res = await apiFetch(`/threads/${threadId}/memory-group`, {
+        method:"PATCH",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({memory_group_id:groupId})
+    });
+    if (!res.ok) return false;
+    await loadThreads(currentThreadId);
+    return true;
+}
+
+document.addEventListener("click", event => {
+    const menu = document.getElementById("groupActionsMenu");
+    if (menu && !menu.contains(event.target)) closeGroupActionsMenu();
+});
+
 /* -------------------------
    MEMORY GROUP UI
 ------------------------- */
@@ -1465,18 +3004,18 @@ function openGroupModal(mode, groupId = null) {
     const confirm = document.getElementById("groupModalConfirmButton");
 
     if (mode === "create") {
-        title.textContent = "New memory group";
-        info.textContent = "Threads in the same group can share cross-thread memory.";
+        title.textContent = t("newGroup");
+        info.textContent = t("groupInfo");
         input.value = "";
-        input.placeholder = "Group name";
-        confirm.textContent = "Create";
+        input.placeholder = t("groupName");
+        confirm.textContent = t("create");
     } else {
         const group = memoryGroups.find(g => g.id === groupId);
         if (!group) return;
-        title.textContent = "Rename memory group";
-        info.textContent = "Choose a new name for this group.";
+        title.textContent = t("renameGroup");
+        info.textContent = t("chooseGroupName");
         input.value = group.name;
-        confirm.textContent = "Save";
+        confirm.textContent = t("save");
     }
 
     document.getElementById("groupModal").classList.add("open");
@@ -1503,7 +3042,7 @@ async function submitGroupModal() {
         body: JSON.stringify({name})
     });
 
-    if (!res.ok) { alert("Could not save memory group."); return; }
+    if (!res.ok) { alert(t("couldNotSaveGroup")); return; }
 
     closeGroupModal();
     await loadThreads(currentThreadId);
@@ -1524,7 +3063,7 @@ function openMoveGroupModal() {
         button.className = "move-group-option";
         if (thread.memory_group_id === group.id) {
             button.classList.add("current");
-            button.textContent = `${group.name} (current)`;
+            button.textContent = `${group.name} (${t("current")})`;
         } else {
             button.textContent = group.name;
         }
@@ -1541,17 +3080,8 @@ function closeMoveGroupModal() {
 
 async function moveSelectedThreadToGroup(groupId) {
     if (selectedThreadActionId === null) return;
-
-    const res = await apiFetch(`/threads/${selectedThreadActionId}/memory-group`, {
-        method: "PATCH",
-        headers: {"Content-Type":"application/json"},
-        body: JSON.stringify({memory_group_id: groupId})
-    });
-
-    if (!res.ok) { alert("Could not move thread."); return; }
-
-    closeMoveGroupModal();
-    await loadThreads(currentThreadId);
+    const moved = await moveThreadToGroup(selectedThreadActionId, groupId);
+    if (moved) closeMoveGroupModal();
 }
 
 document.getElementById("groupModalInput").addEventListener("keydown", function(event) {
@@ -1565,12 +3095,91 @@ document.getElementById("moveGroupModal").addEventListener("click", function(eve
     if (event.target === this) closeMoveGroupModal();
 });
 
+document.getElementById("confirmModal").addEventListener("click", function(event) {
+    if (event.target === this) closeConfirmModal();
+});
+document.getElementById("bulkMoveModal").addEventListener("click", function(event) {
+    if (event.target === this) closeBulkMoveModal();
+});
+
+
+
+/* -------------------------
+   CAPABILITY MODES
+------------------------- */
+
+function currentCapabilityMode() {
+    return document.getElementById("capabilitySelect")?.value || "chat";
+}
+
+function updateCapabilityUI() {
+    const capabilitySelect = document.getElementById("capabilitySelect");
+    const imageOption = document.getElementById("capabilityImageOption");
+    const note = document.getElementById("capabilityNote");
+    const input = document.getElementById("input");
+
+    const thread = threads.find(t => t.id === currentThreadId);
+    const provider = thread?.provider || "openai";
+
+    // Provider-specific image support:
+    // OpenAI -> GPT-Image-2
+    // Google -> Gemini image generation
+    // Anthropic -> disabled
+    if (imageOption) {
+        imageOption.disabled = provider === "anthropic";
+        imageOption.textContent =
+            provider === "openai"
+                ? `${t("createImage")} · GPT-Image-2`
+                : provider === "google"
+                    ? `${t("createImage")} · Gemini`
+                    : t("imageUnavailable");
+    }
+
+    if (
+        provider === "anthropic" &&
+        capabilitySelect &&
+        capabilitySelect.value === "image"
+    ) {
+        capabilitySelect.value = "chat";
+    }
+
+    const mode = currentCapabilityMode();
+
+    let imageLabel = "";
+    if (provider === "openai") {
+        imageLabel = "GPT-Image-2";
+    } else if (provider === "google") {
+        imageLabel = "Gemini 3.1 Flash Image";
+    } else {
+        imageLabel = t("imageUnavailableNote");
+    }
+
+    const labels = {
+        chat: "",
+        web: t("openAIWeb"),
+        research: t("openAIResearch"),
+        code: t("openAICode"),
+        image: imageLabel
+    };
+
+    const placeholders = {
+        chat: t("msg"),
+        web: t("webPlaceholder"),
+        research: t("researchPlaceholder"),
+        code: t("codePlaceholder"),
+        image: t("imagePlaceholder")
+    };
+
+    if (note) note.textContent = labels[mode] || "";
+    if (input) input.placeholder =
+        placeholders[mode] || t("msg");
+}
 
 /* -------------------------
    OPTIMISTIC MESSAGE RENDERING
 ------------------------- */
 
-function appendOptimisticUserMessage(text) {
+function appendOptimisticUserMessage(text, files = []) {
     const box = document.getElementById("messages");
 
     const empty = box.querySelector(".empty-state");
@@ -1582,16 +3191,63 @@ function appendOptimisticUserMessage(text) {
 
     const header = document.createElement("div");
     header.className = "message-header";
-    header.textContent = "You";
-
-    const content = document.createElement("div");
-    content.className = "message-content";
-    content.textContent = text;
-
+    header.textContent = t("you");
     wrapper.appendChild(header);
-    wrapper.appendChild(content);
-    box.appendChild(wrapper);
 
+    if (files.length > 0) {
+        const attachments = document.createElement("div");
+        attachments.className = "message-attachments";
+
+        files.forEach(file => {
+            if (file.type.startsWith("image/")) {
+                const img = document.createElement("img");
+                img.className = "message-attachment-image";
+                const previewUrl = URL.createObjectURL(file);
+                img.src = previewUrl;
+                img.alt = file.name;
+                img.onload = () => URL.revokeObjectURL(previewUrl);
+                attachments.appendChild(img);
+            }
+            else {
+                const card = document.createElement("div");
+                card.className = "message-file-card";
+
+                const icon = document.createElement("div");
+                icon.className = "message-file-icon";
+                icon.textContent = file.name.includes(".")
+                    ? file.name.split(".").pop().slice(0, 4).toUpperCase()
+                    : "FILE";
+
+                const info = document.createElement("div");
+                info.className = "message-file-info";
+
+                const name = document.createElement("div");
+                name.className = "message-file-name";
+                name.textContent = file.name;
+
+                const size = document.createElement("div");
+                size.className = "message-file-size";
+                size.textContent = formatFileSize(file.size);
+
+                info.appendChild(name);
+                info.appendChild(size);
+                card.appendChild(icon);
+                card.appendChild(info);
+                attachments.appendChild(card);
+            }
+        });
+
+        wrapper.appendChild(attachments);
+    }
+
+    if (text) {
+        const content = document.createElement("div");
+        content.className = "message-content";
+        content.textContent = text;
+        wrapper.appendChild(content);
+    }
+
+    box.appendChild(wrapper);
     box.scrollTop = box.scrollHeight;
 }
 
@@ -1604,7 +3260,7 @@ function appendThinkingMessage() {
 
     const header = document.createElement("div");
     header.className = "message-header";
-    header.textContent = "Assistant";
+    header.textContent = t("assistant");
 
     const content = document.createElement("div");
     content.className = "message-content";
@@ -1639,45 +3295,94 @@ async function sendMessage() {
 
     const input = document.getElementById("input");
     const button = document.getElementById("sendButton");
+    const attachButton = document.getElementById("attachmentButton");
     const status = document.getElementById("status");
 
     const text = input.value.trim();
-    if (!text) return;
+    if (!text && pendingAttachments.length === 0) return;
 
-    input.value = "";
-    autoResizeInput();
     input.disabled = true;
     button.disabled = true;
+    attachButton.disabled = true;
+    const mode = currentCapabilityMode();
     status.textContent = "";
 
-    appendOptimisticUserMessage(text);
-    appendThinkingMessage();
+    const filesToUpload = [...pendingAttachments];
+    const uploadedAttachmentIds = [];
 
     try {
+        for (const file of filesToUpload) {
+            status.textContent = `${t("uploading")} ${file.name}...`;
+
+            const formData = new FormData();
+            formData.append("thread_id", currentThreadId);
+            formData.append("file", file);
+
+            const uploadRes = await apiFetch("/attachments", {
+                method: "POST",
+                body: formData
+            });
+
+            const uploadData = await uploadRes.json().catch(() => ({}));
+
+            if (!uploadRes.ok) {
+                throw new Error(
+                    uploadData.detail || tf("couldNotUpload", {name: file.name})
+                );
+            }
+
+            uploadedAttachmentIds.push(uploadData.id);
+        }
+
+        input.value = "";
+        autoResizeInput();
+
+        pendingAttachments = [];
+        renderPendingAttachments();
+
+        appendOptimisticUserMessage(text, filesToUpload);
+        appendThinkingMessage();
+
+        const modeStatus = {
+            chat: t("thinking"),
+            web: t("searching"),
+            research: t("researching"),
+            code: t("running"),
+            image: t("generating")
+        };
+        status.textContent = modeStatus[mode] || t("working");
+
         const res = await apiFetch("/chat", {
             method: "POST",
             headers: {"Content-Type":"application/json"},
             body: JSON.stringify({
                 thread_id: currentThreadId,
-                content: text
+                content: text,
+                attachment_ids: uploadedAttachmentIds,
+                mode
             })
         });
 
-        if (!res.ok) throw new Error("Chat request failed");
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+            throw new Error(data.detail || t("chatRequestFailed"));
+        }
 
         removeOptimisticMessages();
+        status.textContent = "";
         await loadMessages();
     }
     catch (error) {
         console.error(error);
-
         removeOptimisticMessages();
-        status.textContent = "Something went wrong. Please try again.";
+        status.textContent = error.message || t("genericError");
         await loadMessages();
     }
     finally {
         input.disabled = false;
         button.disabled = false;
+        attachButton.disabled = false;
         input.focus();
     }
 }
@@ -1700,6 +3405,8 @@ async function initialize() {
 }
 
 autoResizeInput();
+applyLanguage();
+updateCapabilityUI();
 initialize();
 
 </script>
