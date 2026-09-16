@@ -9,8 +9,8 @@
     <!-- Markdown renderer -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 
 
     <!-- Syntax highlighting for fenced code blocks -->
@@ -773,6 +773,23 @@
         .group-actions-menu .danger { color:#b42318; }
         .group-actions-menu button:disabled { opacity:.45; cursor:default; }
         .katex-display { overflow-x:auto; overflow-y:hidden; padding:4px 0; }
+
+        /* MATH RENDERING */
+        .message-content .katex {
+            font-size: 1.05em;
+        }
+
+        .message-content .katex-display {
+            margin: 16px 0;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 4px 0;
+        }
+
+        .message-content .katex-display > .katex {
+            text-align: center;
+        }
+
 
         /* PER-THREAD MODEL SELECTOR */
         .chat-header-left {
@@ -1909,16 +1926,240 @@ document.addEventListener("DOMContentLoaded", setupAttachmentUI);
 ------------------------- */
 
 
-function renderMath(container) {
-    if (!container || typeof renderMathInElement !== "function") return;
+function normalizeMathDelimiters(text) {
+    let source = String(text ?? "");
+
+    // Convert \[ ... \] → $$ ... $$
+    source = source.replace(
+        /\\\[([\s\S]*?)\\\]/g,
+        (_, math) => `\n\n$$${math}$$\n\n`
+    );
+
+    // Convert \( ... \) → $ ... $
+    source = source.replace(
+        /\\\(([\s\S]*?)\\\)/g,
+        (_, math) => `$${math}$`
+    );
+
+    return source;
+}
+
+
+function renderAssistantContent(container, rawText) {
+    if (!container) return;
+
+    let source = String(rawText ?? "");
+    const protectedParts = [];
+
+
+    /* --------------------------------
+       1. PROTECT FENCED CODE BLOCKS
+    -------------------------------- */
+
+    source = source.replace(/```[\s\S]*?```/g, value => {
+        const index = protectedParts.length;
+
+        protectedParts.push({
+            type: "code",
+            value: value
+        });
+
+        return `TC_CODE_BLOCK_${index}_END`;
+    });
+
+
+    /* --------------------------------
+       2. NORMALIZE LATEX DELIMITERS
+
+       \( ... \)  →  $ ... $
+       \[ ... \]  →  $$ ... $$
+    -------------------------------- */
+
+    source = normalizeMathDelimiters(source);
+
+
+    /* --------------------------------
+       3. PROTECT DISPLAY MATH
+    -------------------------------- */
+
+    source = source.replace(
+        /\$\$[\s\S]*?\$\$/g,
+        value => {
+            const index = protectedParts.length;
+
+            protectedParts.push({
+                type: "math",
+                value: value
+            });
+
+            return `TC_MATH_BLOCK_${index}_END`;
+        }
+    );
+
+
+    /* --------------------------------
+       4. PROTECT INLINE MATH
+    -------------------------------- */
+
+    source = source.replace(
+        /(?<!\\)\$(?!\$)(?:\\.|[^$\n\\])+(?<!\\)\$/g,
+        value => {
+            const index = protectedParts.length;
+
+            protectedParts.push({
+                type: "math",
+                value: value
+            });
+
+            return `TC_MATH_BLOCK_${index}_END`;
+        }
+    );
+
+
+    /* --------------------------------
+       5. RESTORE CODE BLOCKS
+
+       Marked should process code blocks
+       normally.
+    -------------------------------- */
+
+    protectedParts.forEach((part, index) => {
+        if (part.type !== "code") return;
+
+        source = source.replace(
+            `TC_CODE_BLOCK_${index}_END`,
+            part.value
+        );
+    });
+
+
+    /* --------------------------------
+       6. RENDER MARKDOWN
+    -------------------------------- */
+
+    container.innerHTML = marked.parse(source);
+
+
+    /* --------------------------------
+       7. RESTORE MATH
+
+       Restore as text rather than HTML.
+    -------------------------------- */
+
+    const walker = document.createTreeWalker(
+        container,
+        NodeFilter.SHOW_TEXT
+    );
+
+    const textNodes = [];
+
+    while (walker.nextNode()) {
+        textNodes.push(walker.currentNode);
+    }
+
+
+    textNodes.forEach(node => {
+
+        if (!node.nodeValue.includes("TC_MATH_BLOCK_")) {
+            return;
+        }
+
+        const fragment =
+            document.createDocumentFragment();
+
+        const pieces = node.nodeValue.split(
+            /(TC_MATH_BLOCK_\d+_END)/g
+        );
+
+
+        pieces.forEach(piece => {
+
+            const match = piece.match(
+                /^TC_MATH_BLOCK_(\d+)_END$/
+            );
+
+            if (match) {
+
+                const index = Number(match[1]);
+
+                const part =
+                    protectedParts[index];
+
+                fragment.appendChild(
+                    document.createTextNode(
+                        part?.value || piece
+                    )
+                );
+
+            }
+            else if (piece) {
+
+                fragment.appendChild(
+                    document.createTextNode(piece)
+                );
+
+            }
+
+        });
+
+
+        node.replaceWith(fragment);
+
+    });
+
+
+    /* --------------------------------
+       8. CODE HIGHLIGHTING + COPY
+    -------------------------------- */
+
+    enhanceCodeBlocks(container);
+
+
+    /* --------------------------------
+       9. RENDER KATEX
+    -------------------------------- */
+
+    if (typeof renderMathInElement !== "function") {
+
+        console.error(
+            "KaTeX auto-render failed to load."
+        );
+
+        return;
+    }
+
+
     renderMathInElement(container, {
+
         delimiters: [
-            {left: "$$", right: "$$", display: true},
-            {left: "\\[", right: "\\]", display: true},
-            {left: "\\(", right: "\\)", display: false}
+
+            {
+                left: "$$",
+                right: "$$",
+                display: true
+            },
+
+            {
+                left: "$",
+                right: "$",
+                display: false
+            }
+
         ],
+
         throwOnError: false,
-        ignoredTags: ["script","noscript","style","textarea","pre","code"]
+
+        strict: false,
+
+        ignoredTags: [
+            "script",
+            "noscript",
+            "style",
+            "textarea",
+            "pre",
+            "code"
+        ]
+
     });
 }
 
@@ -2206,9 +2447,7 @@ async function loadMessages() {
         content.className = "message-content";
 
         if (message.role === "assistant") {
-            content.innerHTML = marked.parse(message.content);
-            enhanceCodeBlocks(content);
-            renderMath(content);
+            renderAssistantContent(content, message.content);
             wrapper.appendChild(content);
         }
         else if (message.content !== "[Attachment]") {
