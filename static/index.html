@@ -350,10 +350,40 @@
         .auth-card h2 { margin:0 0 8px; }
         .auth-card p { margin:0 0 20px; color:#777; font-size:14px; }
         .auth-input { width:100%; border:1px solid #d9d9d9; border-radius:10px; padding:12px; font-size:15px; margin-bottom:10px; outline:none; }
+        .password-field { position:relative; margin-bottom:10px; }
+        .password-field .auth-input { margin-bottom:0; padding-right:46px; }
+        .password-toggle { position:absolute; right:8px; top:50%; transform:translateY(-50%); width:34px; height:34px; display:flex; align-items:center; justify-content:center; border:0; border-radius:8px; background:transparent; color:#666; cursor:pointer; padding:0; }
+        .password-toggle:hover { background:#f1f1f1; color:#202123; }
+        .password-toggle:focus-visible { outline:2px solid #202123; outline-offset:2px; }
+        .password-toggle svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+        .password-toggle .eye-off { display:none; }
+        .password-toggle.visible .eye-on { display:none; }
+        .password-toggle.visible .eye-off { display:block; }
         .auth-button { width:100%; border:0; border-radius:10px; padding:12px; background:#202123; color:white; cursor:pointer; font-size:15px; }
         .auth-switch { margin-top:16px; text-align:center; font-size:13px; color:#666; }
         .auth-switch button { border:0; background:transparent; cursor:pointer; text-decoration:underline; }
         #authError { min-height:18px; margin-top:12px; font-size:13px; color:#b42318; }
+        #authError.success { color:#15803d; }
+        #authError.error { color:#b42318; }
+
+        .auth-button:disabled,
+        .sidebar-new:disabled,
+        .small-button:disabled,
+        .attachment-button:disabled,
+        .bulk-action-button:disabled,
+        .modal-button:disabled,
+        .password-toggle:disabled {
+            opacity:.5;
+            cursor:not-allowed;
+        }
+
+        button:focus-visible,
+        select:focus-visible,
+        input:focus-visible,
+        textarea:focus-visible {
+            outline:2px solid #202123;
+            outline-offset:2px;
+        }
         .header-top { display:flex; align-items:center; justify-content:space-between; gap:12px; }
         .account-area { display:flex; align-items:center; gap:10px; font-size:13px; color:#666; }
 
@@ -366,7 +396,7 @@
         .sidebar-new { width:100%; border:1px solid #d6d6d6; background:white; border-radius:10px; padding:10px 12px; cursor:pointer; font-weight:600; text-align:left; }
         .sidebar-new:hover { background:#fafafa; }
         .thread-list { flex:1; min-height:0; overflow-y:auto; padding:4px 10px 12px; }
-        .thread-item { width:100%; border:0; background:transparent; border-radius:9px; padding:10px 11px; margin-bottom:3px; cursor:pointer; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:14px; }
+        .thread-item { width:100%; min-width:0; border:0; background:transparent; border-radius:9px; padding:10px 11px; margin-bottom:3px; cursor:pointer; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:14px; }
         .thread-item:hover { background:#ececef; }
         .thread-item.active { background:#e2e2e5; font-weight:600; }
         .sidebar-account { border-top:1px solid #e5e5e5; padding:12px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
@@ -584,8 +614,13 @@
             line-height: 1;
         }
 
-        .attachment-button:hover {
+        .attachment-button:hover:not(:disabled) {
             background: #f3f3f4;
+        }
+
+        .attachment-button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
         }
 
         .attachment-input {
@@ -834,6 +869,12 @@
             .capability-note { display: none; }
         }
 
+        @media (max-width: 420px) {
+            #authScreen { padding:16px; }
+            .auth-card { padding:22px; }
+            .password-field .auth-input { padding-right:48px; }
+        }
+
 </style>
 </head>
 
@@ -844,7 +885,13 @@
     <h2>ThreadChat</h2>
     <p id="authSubtitle">Log in to continue.</p>
     <input class="auth-input" id="usernameInput" type="text" placeholder="Username" autocomplete="username">
-    <input class="auth-input" id="passwordInput" type="password" placeholder="Password" autocomplete="current-password">
+    <div class="password-field">
+      <input class="auth-input" id="passwordInput" type="password" placeholder="Password" autocomplete="current-password">
+      <button class="password-toggle" id="passwordToggle" type="button" onclick="togglePasswordVisibility()" aria-label="Show password" title="Show password" aria-pressed="false">
+        <svg class="eye-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg>
+        <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"></path><path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c6 0 9.5 6 9.5 6a16 16 0 0 1-2.1 2.8"></path><path d="M6.2 6.2C3.8 7.8 2.5 12 2.5 12s3.5 6 9.5 6a9.8 9.8 0 0 0 4.1-.9"></path></svg>
+      </button>
+    </div>
     <button class="auth-button" id="authButton" onclick="submitAuth()">Log in</button>
     <div id="authError"></div>
     <div class="auth-switch">
@@ -932,7 +979,7 @@
                     aria-label="Attach files"
                 >+</button>
 <textarea id="input" placeholder="Message ThreadChat..." autocomplete="off" rows="1"></textarea>
-                <button id="sendButton" onclick="sendMessage()">Send</button>
+                <button id="sendButton" onclick="sendMessage()" disabled>Send</button>
             </div>
             <div id="status"></div>
         </div>
@@ -1043,7 +1090,7 @@ const LANGUAGE_KEY = "threadchat_ui_language";
 const I18N = {
     en: {
         loginContinue:"Log in to continue.", createAccount:"Create an account to start chatting.",
-        username:"Username", password:"Password", login:"Log in", signup:"Sign up",
+        username:"Username", password:"Password", showPassword:"Show password", hidePassword:"Hide password", login:"Log in", signup:"Sign up",
         noAccount:"Don't have an account?", haveAccount:"Already have an account?",
         accountCreated:"Account created. Log in to continue.", accountSuccess:"Account created successfully. You can log in now.",
         enterCredentials:"Enter both username and password.", authFailed:"Authentication failed.",
@@ -1110,7 +1157,7 @@ const I18N = {
         fileFallback:"FILE",
     },
     zh: {
-        loginContinue:"登录以继续。", createAccount:"创建账户以开始聊天。", username:"用户名", password:"密码",
+        loginContinue:"登录以继续。", createAccount:"创建账户以开始聊天。", username:"用户名", password:"密码", showPassword:"显示密码", hidePassword:"隐藏密码",
         login:"登录", signup:"注册", noAccount:"还没有账户？", haveAccount:"已经有账户？",
         accountCreated:"账户已创建，请登录以继续。", accountSuccess:"账户创建成功，现在可以登录。",
         enterCredentials:"请输入用户名和密码。", authFailed:"身份验证失败。",
@@ -1173,7 +1220,7 @@ const I18N = {
     },
     es: {
         loginContinue:"Inicia sesión para continuar.", createAccount:"Crea una cuenta para empezar a chatear.",
-        username:"Usuario", password:"Contraseña", login:"Iniciar sesión", signup:"Registrarse",
+        username:"Usuario", password:"Contraseña", showPassword:"Mostrar contraseña", hidePassword:"Ocultar contraseña", login:"Iniciar sesión", signup:"Registrarse",
         noAccount:"¿No tienes una cuenta?", haveAccount:"¿Ya tienes una cuenta?", accountCreated:"Cuenta creada. Inicia sesión para continuar.",
         accountSuccess:"Cuenta creada correctamente. Ya puedes iniciar sesión.", enterCredentials:"Introduce usuario y contraseña.",
         authFailed:"Error de autenticación.", newThread:"+ Nuevo chat", newGroup:"Nuevo grupo de memoria",
@@ -1238,7 +1285,7 @@ const I18N = {
     },
     fr: {
         loginContinue:"Connectez-vous pour continuer.", createAccount:"Créez un compte pour commencer à discuter.",
-        username:"Nom d’utilisateur", password:"Mot de passe", login:"Se connecter", signup:"S’inscrire",
+        username:"Nom d’utilisateur", password:"Mot de passe", showPassword:"Afficher le mot de passe", hidePassword:"Masquer le mot de passe", login:"Se connecter", signup:"S’inscrire",
         noAccount:"Vous n’avez pas de compte ?", haveAccount:"Vous avez déjà un compte ?", accountCreated:"Compte créé. Connectez-vous pour continuer.",
         accountSuccess:"Compte créé avec succès. Vous pouvez maintenant vous connecter.", enterCredentials:"Saisissez le nom d’utilisateur et le mot de passe.",
         authFailed:"Échec de l’authentification.", newThread:"+ Nouvelle discussion", newGroup:"Nouveau groupe de mémoire",
@@ -1303,7 +1350,7 @@ const I18N = {
     },
     ko: {
         loginContinue:"계속하려면 로그인하세요.", createAccount:"채팅을 시작하려면 계정을 만드세요.", username:"사용자 이름",
-        password:"비밀번호", login:"로그인", signup:"가입", noAccount:"계정이 없으신가요?", haveAccount:"이미 계정이 있으신가요?",
+        password:"비밀번호", showPassword:"비밀번호 표시", hidePassword:"비밀번호 숨기기", login:"로그인", signup:"가입", noAccount:"계정이 없으신가요?", haveAccount:"이미 계정이 있으신가요?",
         accountCreated:"계정이 생성되었습니다. 로그인하세요.", accountSuccess:"계정이 생성되었습니다. 이제 로그인할 수 있습니다.",
         enterCredentials:"사용자 이름과 비밀번호를 입력하세요.", authFailed:"인증에 실패했습니다.", newThread:"+ 새 대화",
         newGroup:"새 메모리 그룹", selectThreads:"대화 선택", exitSelection:"선택 종료", selected:"개 선택됨",
@@ -1364,7 +1411,7 @@ const I18N = {
     },
     ja: {
         loginContinue:"続行するにはログインしてください。", createAccount:"チャットを始めるにはアカウントを作成してください。",
-        username:"ユーザー名", password:"パスワード", login:"ログイン", signup:"新規登録", noAccount:"アカウントをお持ちでないですか？",
+        username:"ユーザー名", password:"パスワード", showPassword:"パスワードを表示", hidePassword:"パスワードを隠す", login:"ログイン", signup:"新規登録", noAccount:"アカウントをお持ちでないですか？",
         haveAccount:"すでにアカウントをお持ちですか？", accountCreated:"アカウントを作成しました。ログインしてください。",
         accountSuccess:"アカウントを作成しました。ログインできます。", enterCredentials:"ユーザー名とパスワードを入力してください。",
         authFailed:"認証に失敗しました。", newThread:"+ 新しいチャット", newGroup:"新しいメモリグループ",
@@ -1432,6 +1479,7 @@ function applyLanguage() {
 
     document.getElementById("usernameInput").placeholder = t("username");
     document.getElementById("passwordInput").placeholder = t("password");
+    updatePasswordToggleLabel();
     setText("#authSubtitle", authMode === "signup" ? t("createAccount") : t("loginContinue"));
     setText("#authButton", authMode === "signup" ? t("signup") : t("login"));
     setText("#authSwitchText", authMode === "signup" ? t("haveAccount") : t("noAccount"));
@@ -1442,6 +1490,11 @@ function applyLanguage() {
     setText("#bulkSelectToggle", bulkSelectMode ? t("exitSelection") : t("selectThreads"));
     setText("#logoutButton", t("logout"));
     setText("#sendButton", t("send"));
+    const sendButton = document.getElementById("sendButton");
+    if (sendButton) {
+        sendButton.title = t("send");
+        sendButton.setAttribute("aria-label", t("send"));
+    }
     setText("#sidebarThreadMenu button:nth-child(1)", t("rename"));
     setText("#sidebarThreadMenu button:nth-child(2)", t("moveGroup"));
     setText("#sidebarThreadMenu button:nth-child(3)", t("delete"));
@@ -1547,6 +1600,62 @@ function showApp() {
         localStorage.getItem(USERNAME_KEY) || "";
 }
 
+function updatePasswordToggleLabel() {
+    const input = document.getElementById("passwordInput");
+    const button = document.getElementById("passwordToggle");
+    if (!input || !button) return;
+
+    const visible = input.type === "text";
+    const label = visible ? t("hidePassword") : t("showPassword");
+    button.classList.toggle("visible", visible);
+    button.setAttribute("aria-label", label);
+    button.setAttribute("title", label);
+    button.setAttribute("aria-pressed", visible ? "true" : "false");
+}
+
+function togglePasswordVisibility() {
+    const input = document.getElementById("passwordInput");
+    if (!input) return;
+
+    const start = input.selectionStart;
+    const end = input.selectionEnd;
+    input.type = input.type === "password" ? "text" : "password";
+    updatePasswordToggleLabel();
+    input.focus();
+
+    if (start !== null && end !== null) {
+        try { input.setSelectionRange(start, end); } catch (_) {}
+    }
+}
+
+let authSubmitting = false;
+
+function setAuthMessage(message = "", type = "") {
+    const box = document.getElementById("authError");
+    if (!box) return;
+
+    box.textContent = message;
+    box.classList.remove("success", "error");
+
+    if (type === "success") box.classList.add("success");
+    if (type === "error") box.classList.add("error");
+}
+
+function setAuthSubmitting(submitting) {
+    authSubmitting = submitting;
+    const button = document.getElementById("authButton");
+    const switchButton = document.getElementById("authSwitchButton");
+    const username = document.getElementById("usernameInput");
+    const password = document.getElementById("passwordInput");
+    const passwordToggle = document.getElementById("passwordToggle");
+
+    if (button) button.disabled = submitting;
+    if (switchButton) switchButton.disabled = submitting;
+    if (username) username.disabled = submitting;
+    if (password) password.disabled = submitting;
+    if (passwordToggle) passwordToggle.disabled = submitting;
+}
+
 function toggleAuthMode() {
     authMode = authMode === "login" ? "signup" : "login";
     const signup = authMode === "signup";
@@ -1556,46 +1665,62 @@ function toggleAuthMode() {
     document.getElementById("authSwitchText").textContent =
         signup ? t("haveAccount") : t("noAccount");
     document.getElementById("authSwitchButton").textContent = signup ? t("login") : t("signup");
-    document.getElementById("authError").textContent = "";
+    setAuthMessage();
 }
 
 async function submitAuth() {
+    if (authSubmitting) return;
+
     const username = document.getElementById("usernameInput").value.trim();
     const password = document.getElementById("passwordInput").value;
-    const errorBox = document.getElementById("authError");
+
     if (!username || !password) {
-        errorBox.textContent = t("enterCredentials");
+        setAuthMessage(t("enterCredentials"), "error");
         return;
     }
 
-    const res = await fetch(authMode === "signup" ? "/signup" : "/login", {
-        method: "POST",
-        headers: {"Content-Type":"application/json"},
-        body: JSON.stringify({username, password})
-    });
-    const data = await res.json().catch(() => ({}));
+    setAuthMessage();
+    setAuthSubmitting(true);
 
-    if (!res.ok) {
-        errorBox.textContent = data.detail || t("authFailed");
-        return;
-    }
+    try {
+        const res = await fetch(authMode === "signup" ? "/signup" : "/login", {
+            method: "POST",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({username, password})
+        });
 
-    if (authMode === "signup") {
-        authMode = "login";
-        document.getElementById("authSubtitle").textContent = t("accountCreated");
-        document.getElementById("authButton").textContent = t("login");
-        document.getElementById("authSwitchText").textContent = "Don't have an account?";
-        document.getElementById("authSwitchButton").textContent = t("signup");
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+            setAuthMessage(data.detail || t("authFailed"), "error");
+            return;
+        }
+
+        if (authMode === "signup") {
+            authMode = "login";
+            document.getElementById("authSubtitle").textContent = t("accountCreated");
+            document.getElementById("authButton").textContent = t("login");
+            document.getElementById("authSwitchText").textContent = t("noAccount");
+            document.getElementById("authSwitchButton").textContent = t("signup");
+            document.getElementById("passwordInput").value = "";
+            setAuthMessage(t("accountSuccess"), "success");
+            return;
+        }
+
+        localStorage.setItem(SESSION_KEY, data.session_id);
+        localStorage.setItem(USERNAME_KEY, data.username || username);
         document.getElementById("passwordInput").value = "";
-        errorBox.textContent = t("accountSuccess");
-        return;
+        setAuthMessage();
+        showApp();
+        await loadThreads();
     }
-
-    localStorage.setItem(SESSION_KEY, data.session_id);
-    localStorage.setItem(USERNAME_KEY, data.username || username);
-    document.getElementById("passwordInput").value = "";
-    showApp();
-    await loadThreads();
+    catch (error) {
+        console.error(error);
+        setAuthMessage(error.message || t("authFailed"), "error");
+    }
+    finally {
+        setAuthSubmitting(false);
+    }
 }
 
 async function logout() {
@@ -1835,6 +1960,22 @@ async function deleteCurrentThread() {
 ------------------------- */
 
 let pendingAttachments = [];
+let isSendingMessage = false;
+
+function updateSendButtonState() {
+    const button = document.getElementById("sendButton");
+    const input = document.getElementById("input");
+    if (!button || !input) return;
+
+    const hasText = input.value.trim().length > 0;
+    const hasAttachment = pendingAttachments.length > 0;
+
+    button.disabled =
+        isSendingMessage ||
+        currentThreadId === null ||
+        (!hasText && !hasAttachment);
+}
+
 
 function formatFileSize(bytes) {
     if (bytes < 1024) return `${bytes} B`;
@@ -1893,6 +2034,7 @@ function renderPendingAttachments() {
         remove.addEventListener("click", () => {
             pendingAttachments.splice(index, 1);
             renderPendingAttachments();
+            updateSendButtonState();
         });
 
         chip.appendChild(remove);
@@ -1915,6 +2057,7 @@ function setupAttachmentUI() {
         pendingAttachments.push(...newFiles);
         input.value = "";
         renderPendingAttachments();
+        updateSendButtonState();
     });
 }
 
@@ -2586,7 +2729,10 @@ function autoResizeInput() {
         messageInput.scrollHeight > 180 ? "auto" : "hidden";
 }
 
-messageInput.addEventListener("input", autoResizeInput);
+messageInput.addEventListener("input", () => {
+    autoResizeInput();
+    updateSendButtonState();
+});
 
 messageInput.addEventListener("keydown", function(event) {
     if (event.key === "Enter" && !event.shiftKey) {
@@ -2772,6 +2918,8 @@ function renderThreadTabs() {
         const groupActions = document.createElement("button");
         groupActions.className = "memory-group-actions";
         groupActions.textContent = "⋯";
+        groupActions.title = `${t("rename")} / ${t("clearGroup")} / ${t("deleteGroup")}`;
+        groupActions.setAttribute("aria-label", groupActions.title);
         groupActions.onclick = event => {
             event.stopPropagation();
             openGroupActionsMenu(event, group.id);
@@ -2833,6 +2981,8 @@ function renderThreadTabs() {
                 const actions = document.createElement("button");
                 actions.className = "thread-actions-button";
                 actions.textContent = "⋯";
+                actions.title = `${t("rename")} / ${t("moveGroup")} / ${t("delete")}`;
+                actions.setAttribute("aria-label", actions.title);
                 actions.onclick = e => openSidebarThreadMenu(e, thread.id, row);
                 row.appendChild(actions);
             }
@@ -2852,6 +3002,7 @@ function updateCurrentThreadTitle() {
     const thread = threads.find(t => t.id === currentThreadId);
     titleElement.textContent = thread ? thread.title : t("noThread");
     renderModelSelector();
+    updateSendButtonState();
 }
 
 function openSidebarThreadMenu(event, threadId, row) {
@@ -3527,6 +3678,8 @@ function removeOptimisticMessages() {
 ------------------------- */
 
 async function sendMessage() {
+    if (isSendingMessage) return;
+
     if (currentThreadId === null) {
         createThread();
         return;
@@ -3540,9 +3693,10 @@ async function sendMessage() {
     const text = input.value.trim();
     if (!text && pendingAttachments.length === 0) return;
 
+    isSendingMessage = true;
     input.disabled = true;
-    button.disabled = true;
     attachButton.disabled = true;
+    updateSendButtonState();
     const mode = currentCapabilityMode();
     status.textContent = "";
 
@@ -3578,6 +3732,7 @@ async function sendMessage() {
 
         pendingAttachments = [];
         renderPendingAttachments();
+        updateSendButtonState();
 
         appendOptimisticUserMessage(text, filesToUpload);
         appendThinkingMessage();
@@ -3619,9 +3774,10 @@ async function sendMessage() {
         await loadMessages();
     }
     finally {
+        isSendingMessage = false;
         input.disabled = false;
-        button.disabled = false;
         attachButton.disabled = false;
+        updateSendButtonState();
         input.focus();
     }
 }
@@ -3646,6 +3802,7 @@ async function initialize() {
 autoResizeInput();
 applyLanguage();
 updateCapabilityUI();
+updateSendButtonState();
 initialize();
 
 </script>
