@@ -875,7 +875,294 @@
             .password-field .auth-input { padding-right:48px; }
         }
 
-</style>
+
+        /* WORKSPACE 1.0 */
+        .workspace-nav {
+            display:flex;
+            flex-direction:column;
+            gap:5px;
+            margin-top:9px;
+        }
+
+        .workspace-nav-button {
+            width:100%;
+            border:0;
+            background:transparent;
+            border-radius:9px;
+            padding:9px 10px;
+            display:flex;
+            align-items:center;
+            gap:8px;
+            cursor:pointer;
+            text-align:left;
+            font-size:13px;
+            color:#555;
+        }
+
+        .workspace-nav-button:hover {
+            background:#e9e9eb;
+            color:#202123;
+        }
+
+        .workspace-shortcut {
+            margin-left:auto;
+            color:#999;
+            font-size:11px;
+        }
+
+        .workspace-modal-backdrop {
+            position:fixed;
+            inset:0;
+            z-index:450;
+            display:none;
+            align-items:flex-start;
+            justify-content:center;
+            padding:8vh 20px 20px;
+            background:rgba(0,0,0,.35);
+        }
+
+        .workspace-modal-backdrop.open { display:flex; }
+
+        .workspace-modal-card {
+            width:min(760px, 96vw);
+            max-height:82vh;
+            display:flex;
+            flex-direction:column;
+            overflow:hidden;
+            border:1px solid #e2e2e5;
+            border-radius:16px;
+            background:white;
+            box-shadow:0 24px 70px rgba(0,0,0,.22);
+        }
+
+        .workspace-modal-header {
+            display:flex;
+            align-items:flex-start;
+            justify-content:space-between;
+            gap:16px;
+            padding:18px 18px 12px;
+            border-bottom:1px solid #ededee;
+        }
+
+        .workspace-modal-title {
+            margin:0;
+            font-size:18px;
+        }
+
+        .workspace-modal-subtitle {
+            margin-top:5px;
+            color:#777;
+            font-size:12px;
+        }
+
+        .workspace-modal-close {
+            width:34px;
+            height:34px;
+            border:0;
+            border-radius:8px;
+            background:transparent;
+            cursor:pointer;
+            font-size:24px;
+            color:#555;
+        }
+
+        .workspace-modal-close:hover { background:#f1f1f2; }
+
+        #workspaceSearchArea {
+            padding:14px 18px 10px;
+        }
+
+        .workspace-search-input {
+            width:100%;
+            border:1px solid #d8d8dc;
+            border-radius:11px;
+            padding:11px 13px;
+            outline:none;
+            font-size:15px;
+        }
+
+        .workspace-results {
+            flex:1;
+            min-height:120px;
+            overflow:auto;
+            padding:4px 12px 16px;
+        }
+
+        .workspace-empty {
+            padding:38px 14px;
+            text-align:center;
+            color:#888;
+            font-size:14px;
+        }
+
+        .workspace-result {
+            display:flex;
+            align-items:flex-start;
+            gap:12px;
+            width:100%;
+            border:0;
+            background:transparent;
+            border-radius:11px;
+            padding:11px 10px;
+            text-align:left;
+            cursor:pointer;
+        }
+
+        .workspace-result:hover { background:#f5f5f6; }
+
+        .workspace-result-icon {
+            width:34px;
+            height:34px;
+            flex:0 0 34px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            border-radius:9px;
+            background:#ededf0;
+            font-size:12px;
+            font-weight:700;
+        }
+
+        .workspace-result-body {
+            min-width:0;
+            flex:1;
+        }
+
+        .workspace-result-title {
+            overflow:hidden;
+            text-overflow:ellipsis;
+            white-space:nowrap;
+            font-size:14px;
+            font-weight:600;
+        }
+
+        .workspace-result-meta {
+            margin-top:2px;
+            color:#888;
+            font-size:11px;
+        }
+
+        .workspace-result-snippet {
+            margin-top:5px;
+            color:#606060;
+            font-size:12px;
+            line-height:1.4;
+            display:-webkit-box;
+
+            line-clamp:2;
+            -webkit-line-clamp:2;
+
+            -webkit-box-orient:vertical;
+            overflow:hidden;
+        }
+
+        .memory-source-card {
+            margin:9px 0 0;
+            border:1px solid #e0e0e3;
+            border-radius:10px;
+            background:#fafafa;
+            overflow:hidden;
+        }
+
+        .memory-source-toggle {
+            width:100%;
+            border:0;
+            background:transparent;
+            padding:8px 10px;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:10px;
+            cursor:pointer;
+            text-align:left;
+            color:#666;
+            font-size:12px;
+        }
+
+        .memory-source-toggle:hover { background:#f3f3f4; }
+
+        .memory-source-list {
+            display:none;
+            border-top:1px solid #e5e5e7;
+            padding:6px;
+        }
+
+        .memory-source-card.open .memory-source-list { display:block; }
+
+        .memory-source-item {
+            width:100%;
+            border:0;
+            background:transparent;
+            border-radius:7px;
+            padding:7px 8px;
+            cursor:pointer;
+            text-align:left;
+        }
+
+        .memory-source-item:hover { background:#eeeeef; }
+
+        .memory-source-thread {
+            font-size:12px;
+            font-weight:600;
+            color:#444;
+        }
+
+        .memory-source-snippet {
+            margin-top:3px;
+            font-size:11px;
+            line-height:1.35;
+            color:#777;
+            white-space:nowrap;
+            overflow:hidden;
+            text-overflow:ellipsis;
+        }
+
+        .message.workspace-highlight {
+            animation:workspaceHighlight 2s ease-out;
+        }
+
+        @keyframes workspaceHighlight {
+            0% { background:rgba(255,224,120,.45); border-radius:12px; }
+            100% { background:transparent; }
+        }
+
+        @media (max-width:600px) {
+            .workspace-nav {
+                flex-direction:row;
+                padding:0 2px;
+            }
+            .workspace-nav-button {
+                background:white;
+                border:1px solid #e5e5e5;
+            }
+            .workspace-shortcut { display:none; }
+            .workspace-modal-backdrop { padding:4vh 10px 10px; }
+        }
+
+
+        /* CONTEXT 1.0 */
+        .context-button { flex-shrink:0; border:1px solid #d6d6d8; background:white; border-radius:10px; padding:9px 10px; cursor:pointer; font-size:13px; }
+        .context-button:hover { background:#f4f4f5; }
+        .context-button.active { background:#202123; color:white; border-color:#202123; }
+        .context-chips { max-width:760px; margin:0 auto 8px; display:none; flex-wrap:wrap; gap:6px; }
+        .context-chips.visible { display:flex; }
+        .context-chip { display:flex; align-items:center; gap:6px; max-width:230px; border:1px solid #dedee2; background:#f6f6f7; border-radius:999px; padding:6px 8px 6px 10px; font-size:12px; }
+        .context-chip span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .context-chip button { border:0; background:transparent; cursor:pointer; color:#777; padding:0 2px; font-size:14px; }
+        .context-modal-card { width:100%; max-width:620px; max-height:78vh; display:flex; flex-direction:column; }
+        .context-tabs { display:flex; gap:6px; margin:12px 0; }
+        .context-tab { border:1px solid #ddd; background:white; border-radius:9px; padding:8px 12px; cursor:pointer; }
+        .context-tab.active { background:#202123; color:white; border-color:#202123; }
+        .context-list { min-height:180px; max-height:420px; overflow:auto; border:1px solid #e6e6e8; border-radius:12px; padding:6px; }
+        .context-option { width:100%; display:flex; align-items:center; gap:10px; border:0; background:white; border-radius:9px; padding:10px; cursor:pointer; text-align:left; }
+        .context-option:hover { background:#f5f5f6; }
+        .context-option.selected { background:#ececef; }
+        .context-option-mark { width:20px; flex-shrink:0; font-weight:700; text-align:center; }
+        .context-option-main { min-width:0; flex:1; }
+        .context-option-title { font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .context-option-meta { margin-top:3px; font-size:12px; color:#777; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+    </style>
 </head>
 
 <body>
@@ -908,6 +1195,10 @@
             <div class="sidebar-actions">
                 <button class="sidebar-new" onclick="createThread()">+ New thread</button>
                 <button class="sidebar-new secondary" onclick="openGroupModal('create')" title="New memory group">+</button>
+            </div>
+            <div class="workspace-nav">
+                <button class="workspace-nav-button" id="workspaceSearchButton" type="button" onclick="openWorkspaceSearch()">⌕ Search <span class="workspace-shortcut">⌘K</span></button>
+                <button class="workspace-nav-button" id="workspaceFilesButton" type="button" onclick="openWorkspaceFiles()">▤ Files</button>
             </div>
             <button class="sidebar-bulk-toggle" id="bulkSelectToggle" onclick="toggleBulkSelectMode()">Select threads</button>
         </div>
@@ -961,6 +1252,7 @@
         <div id="messages"></div>
 
         <div class="composer-wrapper">
+            <div id="contextChips" class="context-chips"></div>
             <div class="composer">
                 
                 <div id="composerAttachments" class="composer-attachments"></div>
@@ -971,6 +1263,7 @@
                     multiple
                     accept="image/png,image/jpeg,image/webp,image/gif,.pdf"
                 >
+                <button id="contextButton" class="context-button" type="button" onclick="openContextPicker()" title="Add existing threads or files as context">+ Context</button>
                 <button
                     id="attachmentButton"
                     class="attachment-button"
@@ -1061,6 +1354,30 @@
         <div class="modal-actions">
             <button class="modal-button" onclick="closeBulkMoveModal()">Cancel</button>
         </div>
+    </div>
+</div>
+
+<div class="workspace-modal-backdrop" id="workspaceModal">
+    <div class="workspace-modal-card">
+        <div class="workspace-modal-header">
+            <div>
+                <h3 class="workspace-modal-title" id="workspaceModalTitle">Search workspace</h3>
+                <div class="workspace-modal-subtitle" id="workspaceModalSubtitle">Search across threads, messages, and files.</div>
+            </div>
+            <button class="workspace-modal-close" type="button" onclick="closeWorkspaceModal()" aria-label="Close">×</button>
+        </div>
+
+        <div id="workspaceSearchArea">
+            <input
+                id="workspaceSearchInput"
+                class="workspace-search-input"
+                type="search"
+                placeholder="Search ThreadChat..."
+                autocomplete="off"
+            >
+        </div>
+
+        <div class="workspace-results" id="workspaceResults"></div>
     </div>
 </div>
 
@@ -2567,6 +2884,7 @@ async function loadMessages() {
                     ? "user-message"
                     : "assistant-message"
             );
+        wrapper.id = `message-${message.id}`;
 
         const header = document.createElement("div");
         header.className = "message-header";
@@ -2592,6 +2910,12 @@ async function loadMessages() {
         if (message.role === "assistant") {
             renderAssistantContent(content, message.content);
             wrapper.appendChild(content);
+
+            if ((message.memory_sources || []).length > 0) {
+                wrapper.appendChild(
+                    renderMemorySources(message.memory_sources)
+                );
+            }
         }
         else if (message.content !== "[Attachment]") {
             content.textContent = message.content;
@@ -3673,6 +3997,189 @@ function removeOptimisticMessages() {
 }
 
 
+
+/* -------------------------
+   CONTEXT 1.0
+------------------------- */
+
+let selectedContextThreadIds = new Set();
+let selectedContextAttachmentIds = new Set();
+let contextWorkspaceFiles = [];
+let contextTab = "threads";
+
+function contextSelectionCount() {
+    return selectedContextThreadIds.size + selectedContextAttachmentIds.size;
+}
+
+function updateContextButton() {
+    const button = document.getElementById("contextButton");
+    if (!button) return;
+    const count = contextSelectionCount();
+    button.textContent = count ? `Context · ${count}` : "+ Context";
+    button.classList.toggle("active", count > 0);
+}
+
+function renderContextChips() {
+    const container = document.getElementById("contextChips");
+    if (!container) return;
+    container.innerHTML = "";
+
+    selectedContextThreadIds.forEach(id => {
+        const item = threads.find(thread => Number(thread.id) === Number(id));
+        if (!item) return;
+        container.appendChild(makeContextChip(`💬 ${item.title}`, () => {
+            selectedContextThreadIds.delete(id);
+            renderContextChips();
+            updateContextButton();
+        }));
+    });
+
+    selectedContextAttachmentIds.forEach(id => {
+        const item = contextWorkspaceFiles.find(file => Number(file.id) === Number(id));
+        if (!item) return;
+        container.appendChild(makeContextChip(`📄 ${item.original_name}`, () => {
+            selectedContextAttachmentIds.delete(id);
+            renderContextChips();
+            updateContextButton();
+        }));
+    });
+
+    container.classList.toggle("visible", contextSelectionCount() > 0);
+}
+
+function makeContextChip(label, onRemove) {
+    const chip = document.createElement("div");
+    chip.className = "context-chip";
+    const text = document.createElement("span");
+    text.textContent = label;
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "×";
+    remove.title = "Remove context";
+    remove.onclick = onRemove;
+    chip.appendChild(text);
+    chip.appendChild(remove);
+    return chip;
+}
+
+async function openContextPicker() {
+    if (currentThreadId === null) return;
+    const modal = document.getElementById("contextModal");
+    modal.classList.add("open");
+    try {
+        const res = await apiFetch("/workspace/files");
+        const data = await res.json().catch(() => []);
+        if (res.ok) contextWorkspaceFiles = data;
+    } catch (_) {}
+    showContextTab(contextTab);
+}
+
+function closeContextPicker() {
+    document.getElementById("contextModal").classList.remove("open");
+    renderContextChips();
+    updateContextButton();
+}
+
+function contextBackdropClick(event) {
+    if (event.target.id === "contextModal") closeContextPicker();
+}
+
+function showContextTab(tab) {
+    contextTab = tab;
+    document.getElementById("contextThreadsTab").classList.toggle("active", tab === "threads");
+    document.getElementById("contextFilesTab").classList.toggle("active", tab === "files");
+    renderContextOptions();
+}
+
+function renderContextOptions() {
+    const list = document.getElementById("contextList");
+    list.innerHTML = "";
+
+    if (contextTab === "threads") {
+        const choices = threads.filter(thread => Number(thread.id) !== Number(currentThreadId));
+        if (!choices.length) {
+            list.innerHTML = '<div class="workspace-empty">No other threads yet.</div>';
+            return;
+        }
+        choices.forEach(thread => {
+            const selected = selectedContextThreadIds.has(Number(thread.id));
+            list.appendChild(makeContextOption(
+                thread.title,
+                "Thread",
+                selected,
+                () => {
+                    const id = Number(thread.id);
+                    selectedContextThreadIds.has(id)
+                        ? selectedContextThreadIds.delete(id)
+                        : selectedContextThreadIds.add(id);
+                    renderContextOptions();
+                    renderContextChips();
+                    updateContextButton();
+                }
+            ));
+        });
+        return;
+    }
+
+    if (!contextWorkspaceFiles.length) {
+        list.innerHTML = '<div class="workspace-empty">No existing files yet.</div>';
+        return;
+    }
+
+    contextWorkspaceFiles.forEach(file => {
+        const id = Number(file.id);
+        const selected = selectedContextAttachmentIds.has(id);
+        list.appendChild(makeContextOption(
+            file.original_name,
+            `File · ${file.thread_title || "Untitled"}`,
+            selected,
+            () => {
+                selectedContextAttachmentIds.has(id)
+                    ? selectedContextAttachmentIds.delete(id)
+                    : selectedContextAttachmentIds.add(id);
+                renderContextOptions();
+                renderContextChips();
+                updateContextButton();
+            }
+        ));
+    });
+}
+
+function makeContextOption(title, meta, selected, onClick) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `context-option${selected ? " selected" : ""}`;
+    button.onclick = onClick;
+
+    const mark = document.createElement("div");
+    mark.className = "context-option-mark";
+    mark.textContent = selected ? "✓" : "";
+
+    const main = document.createElement("div");
+    main.className = "context-option-main";
+    const titleEl = document.createElement("div");
+    titleEl.className = "context-option-title";
+    titleEl.textContent = title;
+    const metaEl = document.createElement("div");
+    metaEl.className = "context-option-meta";
+    metaEl.textContent = meta;
+    main.appendChild(titleEl);
+    main.appendChild(metaEl);
+
+    button.appendChild(mark);
+    button.appendChild(main);
+    return button;
+}
+
+function clearExplicitContext() {
+    selectedContextThreadIds.clear();
+    selectedContextAttachmentIds.clear();
+    renderContextOptions();
+    renderContextChips();
+    updateContextButton();
+}
+
+
 /* -------------------------
    REPLACE SEND MESSAGE
 ------------------------- */
@@ -3702,6 +4209,8 @@ async function sendMessage() {
 
     const filesToUpload = [...pendingAttachments];
     const uploadedAttachmentIds = [];
+    const contextThreadIdsForSend = [...selectedContextThreadIds];
+    const contextAttachmentIdsForSend = [...selectedContextAttachmentIds];
 
     try {
         for (const file of filesToUpload) {
@@ -3753,6 +4262,8 @@ async function sendMessage() {
                 thread_id: currentThreadId,
                 content: text,
                 attachment_ids: uploadedAttachmentIds,
+                context_thread_ids: contextThreadIdsForSend,
+                context_attachment_ids: contextAttachmentIdsForSend,
                 mode
             })
         });
@@ -3765,6 +4276,10 @@ async function sendMessage() {
 
         removeOptimisticMessages();
         status.textContent = "";
+        selectedContextThreadIds.clear();
+        selectedContextAttachmentIds.clear();
+        renderContextChips();
+        updateContextButton();
         await loadMessages();
     }
     catch (error) {
@@ -3782,6 +4297,455 @@ async function sendMessage() {
     }
 }
 
+
+
+
+/* -------------------------
+   WORKSPACE 1.0
+   Global search, file workspace, visible cross-thread memory
+------------------------- */
+
+let workspaceSearchTimer = null;
+
+function workspaceCopy() {
+    const lang = uiLang();
+    const copy = {
+        en: {
+            search:"Search workspace", searchSubtitle:"Search across threads, messages, and files.",
+            files:"Files", filesSubtitle:"Files and generated images across your ThreadChat workspace.",
+            searchPlaceholder:"Search ThreadChat...", startTyping:"Start typing to search your workspace.",
+            noResults:"No matching workspace results.", noFiles:"No files in your workspace yet.",
+            thread:"Thread", message:"Message", file:"File", inThread:"in",
+            generated:"Generated", uploaded:"Uploaded",
+            memory:"Using context from {count} related thread{plural}",
+            sources:"Context sources"
+        },
+        zh: {
+            search:"搜索工作区", searchSubtitle:"搜索所有对话、消息和文件。",
+            files:"文件", filesSubtitle:"查看 ThreadChat 工作区中的文件和生成图片。",
+            searchPlaceholder:"搜索 ThreadChat…", startTyping:"输入内容以搜索工作区。",
+            noResults:"没有匹配的工作区结果。", noFiles:"工作区中还没有文件。",
+            thread:"对话", message:"消息", file:"文件", inThread:"位于",
+            generated:"已生成", uploaded:"已上传",
+            memory:"使用了来自 {count} 个相关对话的上下文",
+            sources:"上下文来源"
+        },
+        es: {
+            search:"Buscar en el espacio", searchSubtitle:"Busca en chats, mensajes y archivos.",
+            files:"Archivos", filesSubtitle:"Archivos e imágenes generadas en tu espacio de ThreadChat.",
+            searchPlaceholder:"Buscar en ThreadChat...", startTyping:"Escribe para buscar en tu espacio.",
+            noResults:"No hay resultados coincidentes.", noFiles:"Aún no hay archivos en tu espacio.",
+            thread:"Chat", message:"Mensaje", file:"Archivo", inThread:"en",
+            generated:"Generado", uploaded:"Subido",
+            memory:"Usando contexto de {count} chat{plural} relacionado{plural}",
+            sources:"Fuentes de contexto"
+        },
+        fr: {
+            search:"Rechercher dans l’espace", searchSubtitle:"Recherchez dans les discussions, messages et fichiers.",
+            files:"Fichiers", filesSubtitle:"Fichiers et images générées dans votre espace ThreadChat.",
+            searchPlaceholder:"Rechercher dans ThreadChat…", startTyping:"Commencez à saisir pour rechercher.",
+            noResults:"Aucun résultat correspondant.", noFiles:"Aucun fichier dans votre espace pour le moment.",
+            thread:"Discussion", message:"Message", file:"Fichier", inThread:"dans",
+            generated:"Généré", uploaded:"Téléversé",
+            memory:"Contexte utilisé depuis {count} discussion{plural} liée{plural}",
+            sources:"Sources du contexte"
+        },
+        ko: {
+            search:"작업공간 검색", searchSubtitle:"대화, 메시지, 파일 전체를 검색합니다.",
+            files:"파일", filesSubtitle:"ThreadChat 작업공간의 파일과 생성 이미지를 봅니다.",
+            searchPlaceholder:"ThreadChat 검색…", startTyping:"입력하여 작업공간을 검색하세요.",
+            noResults:"일치하는 결과가 없습니다.", noFiles:"아직 작업공간에 파일이 없습니다.",
+            thread:"대화", message:"메시지", file:"파일", inThread:"위치",
+            generated:"생성됨", uploaded:"업로드됨",
+            memory:"관련 대화 {count}개의 컨텍스트 사용",
+            sources:"컨텍스트 출처"
+        },
+        ja: {
+            search:"ワークスペースを検索", searchSubtitle:"チャット、メッセージ、ファイルを横断検索します。",
+            files:"ファイル", filesSubtitle:"ThreadChat ワークスペース内のファイルと生成画像。",
+            searchPlaceholder:"ThreadChat を検索…", startTyping:"入力してワークスペースを検索してください。",
+            noResults:"一致する結果はありません。", noFiles:"ワークスペースにファイルはまだありません。",
+            thread:"チャット", message:"メッセージ", file:"ファイル", inThread:"内",
+            generated:"生成", uploaded:"アップロード",
+            memory:"関連チャット {count} 件のコンテキストを使用",
+            sources:"コンテキスト元"
+        }
+    };
+    return copy[lang] || copy.en;
+}
+
+function workspaceFormat(template, vars = {}) {
+    let result = template;
+    Object.entries(vars).forEach(([key, value]) => {
+        result = result.replaceAll(`{${key}}`, String(value));
+    });
+    return result;
+}
+
+function openWorkspaceModalBase() {
+    const modal = document.getElementById("workspaceModal");
+    modal.classList.add("open");
+}
+
+function closeWorkspaceModal() {
+    document.getElementById("workspaceModal")?.classList.remove("open");
+}
+
+function openWorkspaceSearch() {
+    const c = workspaceCopy();
+    openWorkspaceModalBase();
+
+    document.getElementById("workspaceModalTitle").textContent = c.search;
+    document.getElementById("workspaceModalSubtitle").textContent = c.searchSubtitle;
+
+    const searchArea = document.getElementById("workspaceSearchArea");
+    searchArea.style.display = "block";
+
+    const input = document.getElementById("workspaceSearchInput");
+    input.placeholder = c.searchPlaceholder;
+    input.value = "";
+
+    renderWorkspaceEmpty(c.startTyping);
+    setTimeout(() => input.focus(), 0);
+}
+
+async function openWorkspaceFiles() {
+    const c = workspaceCopy();
+    openWorkspaceModalBase();
+
+    document.getElementById("workspaceModalTitle").textContent = c.files;
+    document.getElementById("workspaceModalSubtitle").textContent = c.filesSubtitle;
+    document.getElementById("workspaceSearchArea").style.display = "none";
+
+    const results = document.getElementById("workspaceResults");
+    results.innerHTML = '<div class="workspace-empty">…</div>';
+
+    try {
+        const res = await apiFetch("/workspace/files");
+        const files = await res.json().catch(() => []);
+
+        if (!res.ok) {
+            throw new Error("Could not load files.");
+        }
+
+        renderWorkspaceFiles(files);
+    } catch (error) {
+        console.error(error);
+        renderWorkspaceEmpty(error.message || t("genericError"));
+    }
+}
+
+function renderWorkspaceEmpty(text) {
+    const results = document.getElementById("workspaceResults");
+    results.innerHTML = "";
+
+    const empty = document.createElement("div");
+    empty.className = "workspace-empty";
+    empty.textContent = text;
+    results.appendChild(empty);
+}
+
+function workspaceResultIcon(type, contentType = "") {
+    if (type === "thread") return "T";
+    if (type === "message") return "M";
+    if (contentType.startsWith("image/")) return "IMG";
+    if (contentType === "application/pdf") return "PDF";
+    return "FILE";
+}
+
+function makeWorkspaceResult({
+    type,
+    title,
+    meta,
+    snippet,
+    contentType = "",
+    onClick
+}) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "workspace-result";
+    button.onclick = onClick;
+
+    const icon = document.createElement("div");
+    icon.className = "workspace-result-icon";
+    icon.textContent = workspaceResultIcon(type, contentType);
+
+    const body = document.createElement("div");
+    body.className = "workspace-result-body";
+
+    const titleEl = document.createElement("div");
+    titleEl.className = "workspace-result-title";
+    titleEl.textContent = title || "";
+
+    const metaEl = document.createElement("div");
+    metaEl.className = "workspace-result-meta";
+    metaEl.textContent = meta || "";
+
+    body.appendChild(titleEl);
+    body.appendChild(metaEl);
+
+    if (snippet) {
+        const snippetEl = document.createElement("div");
+        snippetEl.className = "workspace-result-snippet";
+        snippetEl.textContent = snippet;
+        body.appendChild(snippetEl);
+    }
+
+    button.appendChild(icon);
+    button.appendChild(body);
+    return button;
+}
+
+async function searchWorkspace(query) {
+    const c = workspaceCopy();
+    const clean = query.trim();
+
+    if (!clean) {
+        renderWorkspaceEmpty(c.startTyping);
+        return;
+    }
+
+    const resultsBox = document.getElementById("workspaceResults");
+    resultsBox.innerHTML = '<div class="workspace-empty">…</div>';
+
+    try {
+        const res = await apiFetch(`/search?q=${encodeURIComponent(clean)}`);
+        const results = await res.json().catch(() => []);
+
+        if (!res.ok) throw new Error("Search failed.");
+
+        resultsBox.innerHTML = "";
+
+        if (!results.length) {
+            renderWorkspaceEmpty(c.noResults);
+            return;
+        }
+
+        results.forEach(item => {
+            let meta = "";
+            if (item.type === "thread") {
+                meta = c.thread;
+            } else if (item.type === "message") {
+                meta = `${c.message} · ${item.role || ""}`;
+            } else {
+                meta = `${c.file} · ${item.thread_title || ""}`;
+            }
+
+            const row = makeWorkspaceResult({
+                type: item.type,
+                title: item.title || item.thread_title || "",
+                meta,
+                snippet: item.snippet || "",
+                contentType: item.content_type || "",
+                onClick: async () => {
+                    if (item.type === "file" && item.attachment_id) {
+                        await openWorkspaceAttachment(item);
+                        return;
+                    }
+
+                    closeWorkspaceModal();
+                    await jumpToThreadMessage(
+                        item.thread_id,
+                        item.message_id || null
+                    );
+                }
+            });
+
+            resultsBox.appendChild(row);
+        });
+    } catch (error) {
+        console.error(error);
+        renderWorkspaceEmpty(error.message || t("genericError"));
+    }
+}
+
+function renderWorkspaceFiles(files) {
+    const c = workspaceCopy();
+    const results = document.getElementById("workspaceResults");
+    results.innerHTML = "";
+
+    if (!files.length) {
+        renderWorkspaceEmpty(c.noFiles);
+        return;
+    }
+
+    files.forEach(file => {
+        const meta = `${file.generated ? c.generated : c.uploaded} · ${c.inThread} ${file.thread_title}`;
+
+        const row = makeWorkspaceResult({
+            type: "file",
+            title: file.original_name,
+            meta,
+            snippet: formatFileSize(file.size_bytes || 0),
+            contentType: file.content_type || "",
+            onClick: () => openWorkspaceAttachment(file)
+        });
+
+        results.appendChild(row);
+    });
+}
+
+async function openWorkspaceAttachment(file) {
+    try {
+        const loaded = await loadAttachmentBlob(file.attachment_id || file.id);
+        openAttachmentViewer(
+            {
+                id: file.attachment_id || file.id,
+                original_name: file.original_name || file.title || t("attachmentFallback"),
+                content_type: file.content_type || "",
+                size_bytes: file.size_bytes || 0
+            },
+            loaded.url
+        );
+    } catch (error) {
+        console.error(error);
+        alert(error.message || t("couldNotOpenAttachment"));
+    }
+}
+
+async function jumpToThreadMessage(threadId, messageId = null) {
+    if (!threadId) return;
+
+    currentThreadId = Number(threadId);
+    renderThreadTabs();
+    await loadMessages();
+
+    if (messageId) {
+        requestAnimationFrame(() => {
+            const target = document.getElementById(`message-${messageId}`);
+            if (!target) return;
+
+            target.scrollIntoView({
+                behavior:"smooth",
+                block:"center"
+            });
+            target.classList.add("workspace-highlight");
+            setTimeout(() => {
+                target.classList.remove("workspace-highlight");
+            }, 2100);
+        });
+    }
+}
+
+function renderMemorySources(sources) {
+    const c = workspaceCopy();
+
+    const uniqueThreads = new Map();
+    (sources || []).forEach(source => {
+        if (!uniqueThreads.has(source.thread_id)) {
+            uniqueThreads.set(source.thread_id, source.thread_title);
+        }
+    });
+
+    const threadCount = uniqueThreads.size;
+
+    const card = document.createElement("div");
+    card.className = "memory-source-card";
+
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "memory-source-toggle";
+
+    const label = document.createElement("span");
+    const explicitCount = (sources || []).filter(source => source.source_type === "explicit").length;
+    const automaticCount = (sources || []).filter(source => source.source_type !== "explicit").length;
+    if (explicitCount && automaticCount) {
+        label.textContent = `Using ${explicitCount} explicit context source${explicitCount === 1 ? "" : "s"} + automatic memory`;
+    } else if (explicitCount) {
+        label.textContent = `Using ${explicitCount} explicit context source${explicitCount === 1 ? "" : "s"}`;
+    } else {
+        label.textContent = workspaceFormat(c.memory, {
+            count: threadCount,
+            plural: threadCount === 1 ? "" : "s"
+        });
+    }
+
+    const chevron = document.createElement("span");
+    chevron.textContent = "⌄";
+
+    toggle.appendChild(label);
+    toggle.appendChild(chevron);
+
+    const list = document.createElement("div");
+    list.className = "memory-source-list";
+
+    const renderedThreads = new Set();
+
+    (sources || []).forEach(source => {
+        if (renderedThreads.has(source.thread_id)) return;
+        renderedThreads.add(source.thread_id);
+
+        const sourceButton = document.createElement("button");
+        sourceButton.type = "button";
+        sourceButton.className = "memory-source-item";
+
+        const thread = document.createElement("div");
+        thread.className = "memory-source-thread";
+        thread.textContent = source.thread_title || c.sources;
+
+        const snippet = document.createElement("div");
+        snippet.className = "memory-source-snippet";
+        snippet.textContent = source.content || "";
+
+        sourceButton.appendChild(thread);
+        sourceButton.appendChild(snippet);
+
+        sourceButton.addEventListener("click", async event => {
+            event.stopPropagation();
+            await jumpToThreadMessage(
+                source.thread_id,
+                source.message_id || null
+            );
+        });
+
+        list.appendChild(sourceButton);
+    });
+
+    toggle.addEventListener("click", () => {
+        const open = card.classList.toggle("open");
+        chevron.textContent = open ? "⌃" : "⌄";
+    });
+
+    card.appendChild(toggle);
+    card.appendChild(list);
+    return card;
+}
+
+document.getElementById("workspaceSearchInput")?.addEventListener("input", event => {
+    clearTimeout(workspaceSearchTimer);
+    workspaceSearchTimer = setTimeout(() => {
+        searchWorkspace(event.target.value);
+    }, 180);
+});
+
+document.getElementById("workspaceSearchInput")?.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        closeWorkspaceModal();
+    }
+});
+
+document.getElementById("workspaceModal")?.addEventListener("click", function(event) {
+    if (event.target === this) closeWorkspaceModal();
+});
+
+document.addEventListener("keydown", event => {
+    if (
+        (event.metaKey || event.ctrlKey) &&
+        event.key.toLowerCase() === "k" &&
+        document.getElementById("mainApp")?.style.display !== "none"
+    ) {
+        event.preventDefault();
+        openWorkspaceSearch();
+        return;
+    }
+
+    if (
+        event.key === "Escape" &&
+        document.getElementById("workspaceModal")?.classList.contains("open")
+    ) {
+        closeWorkspaceModal();
+    }
+});
 
 
 /* INITIAL LOAD */
@@ -3806,6 +4770,23 @@ updateSendButtonState();
 initialize();
 
 </script>
+
+
+<div class="modal-backdrop" id="contextModal" onclick="contextBackdropClick(event)">
+    <div class="modal-card context-modal-card">
+        <h3 class="modal-title">Add context</h3>
+        <p class="modal-text">Choose existing ThreadChat threads or files that this message should definitely use.</p>
+        <div class="context-tabs">
+            <button id="contextThreadsTab" class="context-tab active" type="button" onclick="showContextTab('threads')">Threads</button>
+            <button id="contextFilesTab" class="context-tab" type="button" onclick="showContextTab('files')">Files</button>
+        </div>
+        <div id="contextList" class="context-list"></div>
+        <div class="modal-actions">
+            <button class="modal-button" type="button" onclick="clearExplicitContext()">Clear</button>
+            <button class="modal-button primary" type="button" onclick="closeContextPicker()">Done</button>
+        </div>
+    </div>
+</div>
 
 </body>
 </html>
