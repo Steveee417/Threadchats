@@ -72,8 +72,8 @@ TOP_CROSS_THREAD_RESULTS = 10
 # weak semantic matches must also share meaningful terms. Very strong semantic
 # matches are allowed through even without lexical overlap so multilingual
 # recall still works.
-MIN_SIMILARITY = 0.35
-STRONG_SIMILARITY = 0.50
+MIN_SIMILARITY = 0.30
+STRONG_SIMILARITY = 0.42
 MIN_KEYWORD_OVERLAP = 1
 
 MAX_CROSS_THREAD_FILE_CANDIDATES = 4
@@ -3214,7 +3214,14 @@ def _semantic_relevance_passes(
         return False
 
     overlap = _meaningful_overlap(query_text, candidate_text)
-    return overlap >= MIN_KEYWORD_OVERLAP or similarity >= STRONG_SIMILARITY
+
+    # Strong semantic matches are enough on their own. Moderate matches still
+    # need a meaningful lexical anchor, which blocks generic accidental hits
+    # while preserving paraphrase and multilingual memory.
+    if similarity >= STRONG_SIMILARITY:
+        return True
+
+    return overlap >= MIN_KEYWORD_OVERLAP
 
 
 # --------------------------------------------------
@@ -4274,7 +4281,6 @@ def chat(req: ChatRequest, request: Request):
     for file_item in [*explicit_files, *explicit_thread_files]:
         file_source = explicit_file_source_record(file_item)
         if file_source is not None:
-            file_source["source_type"] = "automatic"
             combined_memory_sources.append(file_source)
 
     for source in relevant_rows:
